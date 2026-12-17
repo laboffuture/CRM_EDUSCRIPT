@@ -1,0 +1,37 @@
+{
+  "name": "lof-crm",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Lab of Future CRM – Cloudflare Workers + D1 API, integrations and testing module",
+  "type": "module",
+  "scripts": {
+    "build:frontend": "node scripts/build-frontend.mjs",
+    "build:seed": "node scripts/build-seed.mjs",
+    "build": "npm run build:frontend && npm run build:seed",
+    "dev": "node scripts/build-frontend.mjs && wrangler dev",
+    "db:migrate:local": "wrangler d1 migrations apply lof_crm --local",
+    "db:migrate:remote": "wrangler d1 migrations apply lof_crm --remote",
+    "deploy": "npm run build:frontend && wrangler deploy",
+    "typecheck": "tsc --noEmit",
+    "watch:frontend": "node scripts/build-frontend.mjs --watch",
+    "check:frontend": "node scripts/check-frontend.mjs",
+    "check:lms": "node scripts/check-lms.mjs",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "hono": "^4.9.0",
+    "libphonenumber-js": "^1.13.17",
+    "pdf-lib": "1.17.1"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261006.1",
+    "@types/node": "^22.0.0",
+    "country-flag-icons": "^1.6.20",
+    "esbuild": "^0.28.2",
+    "prettier": "^3.3.3",
+    "typescript": "^5.6.0",
+    "vitest": "^3.2.0",
+    "wrangler": "^4.149.0"
+  }
+}
