@@ -58,7 +58,8 @@ APP_ENV=production
 APP_BASE_URL=https://$DOMAIN
 INTEGRATION_MODE=auto
 ALLOW_IMPERSONATION=false
-MFA_REQUIRED_ROLES="System Administrator,Management"
+# Roles that must use two-step sign-in, comma-separated (e.g. "System Administrator,Management"); empty = optional
+MFA_REQUIRED_ROLES=
 SESSION_IDLE_MINUTES=60
 # Never change JWT_SECRET once in use – it signs everyone out and breaks two-step codes
 JWT_SECRET=$(rand 64)
@@ -88,7 +89,7 @@ if [ -n "${ADMIN_EMAIL:-}" ]; then
     rm -f "$tmp"
     pm2 start "$NAME" >/dev/null
     pm2 save >/dev/null
-    echo "  created – change the password and set up two-step verification at first sign-in"
+    echo "  created – change the password at first sign-in"
   fi
 fi
 

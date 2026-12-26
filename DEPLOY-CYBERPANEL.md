@@ -60,7 +60,7 @@ Don't press *Issue SSL* in CyberPanel afterwards – that would put CyberPanel's
 ## 3. First sign-in
 
 Open <https://crm.edscriptacademy.com/health> (`"ok":true`), then <https://crm.edscriptacademy.com>. Sign in, choose a
-new password and set up two-step verification. The master data comes from the Lab of Future template – adjust
+new password (two-step verification is optional; to require it for a role, list it in `MFA_REQUIRED_ROLES` in the env file). The master data comes from the Lab of Future template – adjust
 *Settings → Organisation, Branches, Programmes, Fees, Discounts*, and replace the sample staff in
 *Settings → Staff & user management* (they have random passwords and cannot sign in).
 

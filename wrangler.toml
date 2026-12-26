@@ -38,8 +38,8 @@ APP_BASE_URL = "https://crm.edscriptacademy.com"
 # "mock": force every integration to mock (staging / demos / tests).
 INTEGRATION_MODE = "auto"
 ALLOW_IMPERSONATION = "false"
-# Roles that must use an authenticator app (two-step verification) at sign-in
-MFA_REQUIRED_ROLES = "System Administrator,Management"
+# Roles that must use an authenticator app (two-step verification) at sign-in, comma-separated; empty = optional for all
+MFA_REQUIRED_ROLES = ""
 SESSION_IDLE_MINUTES = "60"
 EXOTEL_ALLOWED_IPS = ""                    # optional: Exotel's published webhook IPs, comma separated
 META_GRAPH_VERSION = "v21.0"
