@@ -1003,12 +1003,6 @@ api.post('/payments/links/:id/send', async (c) => {
       status: 'Queued',
     });
     await dispatch(c.env, wait(c), [{ kind: 'send_comm', id }]);
-    await markLinkSent(c.env, link.id, {
-      by: c.get('user').name,
-      byId: c.get('user').id,
-      via: channel,
-      to: channel === 'WhatsApp' ? lead.phone : lead.email,
-    });
     return c.json({ ok: true, commId: id });
   }
   need(c, 'payments', 'C');
@@ -1044,12 +1038,6 @@ api.post('/payments/links/:id/send', async (c) => {
       status: 'Queued',
     });
     await dispatch(c.env, wait(c), [{ kind: 'send_comm', id }]);
-    await markLinkSent(c.env, link.id, {
-      by: c.get('user').name,
-      byId: c.get('user').id,
-      via: channel,
-      to: channel === 'WhatsApp' ? lead.phone : lead.email,
-    });
     return c.json({ ok: true, commId: id });
   }
   // Pending walk-ins record the message in link history without writing the student before payment.

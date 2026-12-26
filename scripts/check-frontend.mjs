@@ -12,7 +12,7 @@ const m = JSON.parse(readFileSync(join(FE, 'manifest.json'), 'utf8'));
 const problems = [];
 const walk = (d) => readdirSync(d).flatMap((f) => (statSync(join(d, f)).isDirectory() ? walk(join(d, f)) : [join(d, f)]));
 const listed = [...m.styles.map((f) => 'styles/' + f), ...m.app.map((f) => 'src/' + f), ...m.api.map((f) => 'src/' + f)];
-const onDisk = walk(FE).map((f) => relative(FE, f)).filter((f) => /\.(js|css)$/.test(f));
+const onDisk = walk(FE).map((f) => relative(FE, f).replaceAll('\\', '/')).filter((f) => /\.(js|css)$/.test(f));
 for (const f of onDisk) if (!listed.includes(f)) problems.push(`${f} is not in manifest.json`);
 for (const f of listed) if (!onDisk.includes(f)) problems.push(`manifest.json lists ${f}, which does not exist`);
 for (const f of new Set(listed)) if (listed.filter((x) => x === f).length > 1) problems.push(`${f} is listed twice`);

@@ -1,148 +1,114 @@
 # Hosting the CRM at crm.edscriptacademy.com (CyberPanel)
 
-The CRM runs on the server as a Node process (`wrangler`/`workerd` under **pm2**) on `127.0.0.1:8787`.
-CyberPanel's **OpenLiteSpeed** keeps ports 80/443, handles HTTPS and forwards the site to the CRM.
-Code comes from <https://github.com/laboffuture/CRM_EDUSCRIPT> (branch `main`). The general reference is
-[DEPLOY-VPS.md](DEPLOY-VPS.md); this page is the exact sequence for this domain.
+The EdScript Academy CRM runs on the CyberPanel server **82.112.227.203**, which also runs the Lab of Future CRM
+(`crm.laboffuture.com` and `uat.crm.laboffuture.com`). It is a **separate copy** with its own code, database,
+logins and secrets, so the two never share data or sign-ins:
+
+| | Lab of Future (untouched) | EdScript Academy |
+|---|---|---|
+| Code | `/opt/lof-crm`, `~lofcrm/lof-crm-uat` | `/home/lofcrm/edscript-crm` (from github.com/laboffuture/CRM_EDUSCRIPT, `main`) |
+| Database + settings | `/var/lib/lof-crm/state`, `/etc/lof-crm/env` | `/home/lofcrm/edscript-crm-data/state`, `/home/lofcrm/edscript-crm-data/env` |
+| Port · pm2 process | 8787 `lof-crm` · 8788 `lof-crm-uat` | **8789 `edscript-crm`** |
+| OpenLiteSpeed proxy name | `lofcrm` · `lofcrmuat` | `edscriptcrm` |
 
 ```
-Browser ─▶ OpenLiteSpeed :443 (CyberPanel SSL) ─▶ 127.0.0.1:8787 CRM (pm2) ─▶ SQLite /var/lib/lof-crm/state
+Browser ─▶ OpenLiteSpeed :443 (Let's Encrypt) ─▶ 127.0.0.1:8789 edscript-crm (pm2) ─▶ SQLite ~lofcrm/edscript-crm-data/state
 ```
 
-## Before you start
+> **Do not run `deploy/vps/server-setup.sh` or `remote-deploy.sh` without the variables below on this server** –
+> their defaults are the Lab of Future CRM's folders and would redeploy that CRM.
 
-| Check | How |
-|---|---|
-| DNS | An **A record** `crm` → your server's IP in the `edscriptacademy.com` DNS zone. `ping crm.edscriptacademy.com` must show that IP |
-| OS | **Ubuntu 22.04/24.04 or Debian 12** (the script uses `apt`). Check: `cat /etc/os-release`. AlmaLinux/Rocky CyberPanel servers are not supported by the script |
-| Access | SSH as `root` (or a sudo user) |
-| RAM | At least 1 GB free |
-| Nothing else on the CRM paths | `ls /opt/lof-crm` must say *No such file*, and `ss -ltn \| grep 8787` must print nothing. If either exists, another copy of the CRM is already on this server – stop and sort that out first |
+## Already done
 
-## 1. Create the website in CyberPanel
+- DNS: `crm.edscriptacademy.com` → 82.112.227.203 (GoDaddy DNS).
+- CyberPanel website `crm.edscriptacademy.com` created.
 
-1. **Websites → Create Website**: Domain `crm.edscriptacademy.com`, any package/owner, any PHP version, e-mail
-   your admin address. Leave *DKIM/Mail* off if you don't need mail for this domain.
-2. **SSL → Manage SSL** → choose `crm.edscriptacademy.com` → **Issue SSL**. Wait until it succeeds
-   (DNS must already point at the server). Do this **before** step 3 – the rewrite rules below force HTTPS.
+## 1. Install the CRM (SSH, about 3–5 minutes)
 
-## 2. Install the CRM (SSH, as root)
+Log in to the server over SSH as root, then:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/laboffuture/CRM_EDUSCRIPT/main/deploy/vps/server-setup.sh -o setup.sh
-sudo DOMAIN=crm.edscriptacademy.com ADMIN_EMAIL=admin@edscriptacademy.com ADMIN_NAME="System Administrator" bash setup.sh
+sudo -u lofcrm -H bash -c 'cd ~ && curl -fsSL https://raw.githubusercontent.com/laboffuture/CRM_EDUSCRIPT/main/deploy/vps/edscript-setup.sh -o edscript-setup.sh'
+sudo -u lofcrm -H env ADMIN_EMAIL=admin@edscriptacademy.com ADMIN_NAME="System Administrator" bash /home/lofcrm/edscript-setup.sh
 ```
 
-Replace `admin@edscriptacademy.com` with the real administrator's e-mail. The script asks for the administrator's
-first password (hidden; 10+ characters with letters and numbers – it must be changed at first sign-in), then:
-
-- installs Node.js 22, pm2, git, sqlite3 (it detects CyberPanel and does **not** install nginx),
-- creates the `lofcrm` user, clones the repo into `/opt/lof-crm`,
-- writes `/etc/lof-crm/env` with `APP_BASE_URL=https://crm.edscriptacademy.com` and fresh random secrets,
-- builds, creates the database with master data only (no demo logins), starts the CRM under pm2 (also on reboot),
-- creates the administrator and the 5-minute background-job cron,
-- prints the two OpenLiteSpeed blocks for step 3 and the GitHub secrets for step 5.
-
-It is safe to run again; data, secrets and logins are kept. Check it is running:
+Use the real administrator's e-mail. It asks for the first password (hidden; 10+ characters with letters and
+numbers; must be changed at first sign-in). The script clones the repo, writes fresh secrets, builds, creates
+the database with master data only, starts `edscript-crm` under pm2 on port 8789, creates the administrator and
+the 5-minute background-job cron. At the end it prints the command for step 2. Check:
 
 ```bash
-sudo -u lofcrm pm2 status
-curl -s http://127.0.0.1:8787/health      # {"ok":true,"db":"ok",...}
+sudo -u lofcrm pm2 status                 # lof-crm, lof-crm-uat and edscript-crm all "online"
+curl -s http://127.0.0.1:8789/health      # {"ok":true,"db":"ok",...}
 ```
 
-## 3. Connect OpenLiteSpeed to the CRM
+## 2. HTTPS certificate and proxy (as root, once)
 
-CyberPanel → **Websites → List Websites → Manage** (`crm.edscriptacademy.com`):
+CyberPanel issued a Let's Encrypt **staging** (test) certificate, which browsers do not trust. This replaces it
+with a real one, connects the site to the CRM and sets up automatic renewal:
 
-**vHost Conf** – add at the very end, then **Save**:
-
-```
-extprocessor lofcrm {
-  type                    proxy
-  address                 127.0.0.1:8787
-  maxConns                100
-  pcKeepAliveTimeout      60
-  initTimeout             60
-  retryTimeout            0
-  respBuffer              0
-}
+```bash
+sudo DOMAIN=crm.edscriptacademy.com LETSENCRYPT_EMAIL=admin@edscriptacademy.com \
+  LOF_ENV_FILE=/home/lofcrm/edscript-crm-data/env LOF_PORT=8789 LOF_PROXY=edscriptcrm LOF_NAME=edscript-crm \
+  APP_USER=lofcrm bash /home/lofcrm/edscript-crm/deploy/vps/ssl-certbot.sh
 ```
 
-**Rewrite Rules** – replace everything with, then **Save**:
+It writes the site's rewrite rules and `extprocessor edscriptcrm` itself – nothing to paste in CyberPanel – and
+backs up every file it changes. It restarts LiteSpeed twice (a few seconds; all sites on the server blink).
+Don't press *Issue SSL* in CyberPanel afterwards – that would put CyberPanel's certificate back.
 
-```
-RewriteEngine On
-# wrangler's scheduled-event trigger and data explorer must never be public
-RewriteRule ^/?(cdn-cgi/|__scheduled) - [F,L]
-# Let's Encrypt validation stays on this server
-RewriteCond %{REQUEST_URI} !^/\.well-known/
-RewriteCond %{HTTPS} !=on
-RewriteRule ^(.*)$ https://%{HTTP_HOST}/$1 [R=301,L]
-RewriteCond %{REQUEST_URI} !^/\.well-known/
-RewriteRule ^(.*)$ http://lofcrm/$1 [P,L]
-```
+## 3. First sign-in
 
-Saving restarts LiteSpeed gracefully. If the site doesn't change, run `systemctl restart lsws`.
+Open <https://crm.edscriptacademy.com/health> (`"ok":true`), then <https://crm.edscriptacademy.com>. Sign in, choose a
+new password and set up two-step verification. The master data comes from the Lab of Future template – adjust
+*Settings → Organisation, Branches, Programmes, Fees, Discounts*, and replace the sample staff in
+*Settings → Staff & user management* (they have random passwords and cannot sign in).
 
-**Do not** open port 8787 in CyberPanel's firewall (or CSF/ufw) – only OpenLiteSpeed may reach it.
+## 4. Automatic updates from GitHub (optional)
 
-## 4. First sign-in
-
-Open <https://crm.edscriptacademy.com/health> (should show `"ok":true`), then <https://crm.edscriptacademy.com>.
-Sign in with the administrator e-mail and password, choose a new password and set up two-step verification
-(an authenticator app). Then: *Settings → Organisation / Branches / Programmes / Fees*, and create staff in
-*Settings → Staff & user management*.
-
-## 5. Automatic updates from GitHub (recommended)
-
-In <https://github.com/laboffuture/CRM_EDUSCRIPT> → *Settings → Secrets and variables → Actions → New repository
-secret*:
+Every push to `main` of CRM_EDUSCRIPT runs *Deploy to VPS* ([deploy-vps.yml](.github/workflows/deploy-vps.yml)):
+type check, frontend check and tests, then it runs `edscript-setup.sh` on the server over SSH. It only ever updates
+the EdScript copy. In the repo → *Settings → Secrets and variables → Actions* add:
 
 | Secret | Value |
 |---|---|
-| `SSH_HOST` | `crm.edscriptacademy.com` (or the server IP) |
+| `SSH_HOST` | `82.112.227.203` |
 | `SSH_USER` | `lofcrm` |
-| `SSH_PRIVATE_KEY` | full output of `sudo cat /home/lofcrm/.ssh/github_actions` (with the BEGIN/END lines) |
-| `SSH_KNOWN_HOSTS` | output of `ssh-keyscan -t ed25519 crm.edscriptacademy.com` |
+| `SSH_PRIVATE_KEY` | a private key whose public half is in `/home/lofcrm/.ssh/authorized_keys` – make one with `ssh-keygen -t ed25519 -N '' -f edscript_deploy`, append `edscript_deploy.pub` to that file, paste `edscript_deploy` here, then delete both files |
+| `SSH_KNOWN_HOSTS` | output of `ssh-keyscan -t ed25519 82.112.227.203` |
 | `SSH_PORT` | only if SSH is not on port 22 |
 
-Then remove the private key from the server: `sudo rm /home/lofcrm/.ssh/github_actions`.
-In *Settings → Environments* create an environment named **production** if it doesn't exist.
+Also create *Settings → Environments → production*. Until `SSH_HOST` is set the workflow only runs the checks.
+Manual update on the server: `sudo -u lofcrm -H bash /home/lofcrm/edscript-crm/deploy/vps/edscript-setup.sh`.
 
-From now on every push to `main` runs the *Deploy to VPS* workflow: type check, then SSH to the server,
-pull, apply new migrations and restart (about 10–30 s downtime). Manual redeploy on the server:
+## 5. Backups (day one)
+
+Nightly copy of the EdScript database (`sudo crontab -e`):
+
+```
+30 2 * * * mkdir -p /var/backups/edscript-crm; f=$(find /home/lofcrm/edscript-crm-data/state/v3/d1 -name '*.sqlite' ! -name 'metadata*' | head -1); sqlite3 "$f" ".backup '/var/backups/edscript-crm/crm-$(date +\%F).sqlite'"; find /var/backups/edscript-crm -name 'crm-*.sqlite' -mtime +30 -delete
+```
+
+Copy backups off the server too, and keep a safe copy of `/home/lofcrm/edscript-crm-data/env`. **Never change
+`JWT_SECRET`** once people use the CRM.
+
+## 6. Integrations
+
+Edit `sudo -u lofcrm nano /home/lofcrm/edscript-crm-data/env`, then `sudo -u lofcrm pm2 restart edscript-crm`.
+An integration runs live only when enabled in *Settings → Integrations* **and** its secrets are set. Webhook URLs:
+`https://crm.edscriptacademy.com/webhooks/…`. Use EdScript's own provider accounts, not Lab of Future's.
+
+## Day to day
 
 ```bash
-sudo -u lofcrm bash /opt/lof-crm/deploy/vps/remote-deploy.sh
+sudo -u lofcrm pm2 logs edscript-crm --lines 100     # logs
+sudo -u lofcrm pm2 restart edscript-crm              # restart
 ```
-
-## 6. Backups (do this on day one)
-
-The database is one SQLite file under `/var/lib/lof-crm/state`. Add a nightly backup (`sudo crontab -e`):
-
-```
-0 2 * * * mkdir -p /var/backups/lof-crm; f=$(find /var/lib/lof-crm/state/v3/d1 -name '*.sqlite' ! -name 'metadata*' | head -1); sqlite3 "$f" ".backup '/var/backups/lof-crm/crm-$(date +\%F).sqlite'"; find /var/backups/lof-crm -name 'crm-*.sqlite' -mtime +30 -delete
-```
-
-Copy `/var/backups/lof-crm` off the server regularly too. Also keep a copy of `/etc/lof-crm/env` somewhere safe –
-**never change `JWT_SECRET`** in it once people use the CRM (it signs everyone out and breaks two-step codes).
-
-## 7. Integrations
-
-Edit `sudo nano /etc/lof-crm/env`, fill in a provider's values, then `sudo -u lofcrm pm2 restart lof-crm`.
-An integration runs live only when it is enabled in *Settings → Integrations* **and** its secrets are set;
-otherwise it stays in mock mode. Webhook URLs to register with providers start with
-`https://crm.edscriptacademy.com/webhooks/…` (Easebuzz: `/webhooks/easebuzz`, return `/webhooks/easebuzz/return`).
-E-mail: *Settings → Email Outgoing → SMTP*. See the go-live table in [README.md](README.md).
-
-## Troubleshooting
 
 | Symptom | Fix |
 |---|---|
-| 503 / 502 from the site | CRM not running: `sudo -u lofcrm pm2 status`, `sudo -u lofcrm pm2 logs lof-crm --lines 100`, `sudo -u lofcrm pm2 restart lof-crm` |
-| CyberPanel's default page shows instead of the CRM | Rewrite Rules not saved, or LiteSpeed not restarted: `systemctl restart lsws` |
-| Redirect loop or SSL error | SSL not issued for the domain (step 1.2) |
-| *Sign-in from another site is not allowed* | `APP_BASE_URL` in `/etc/lof-crm/env` must be exactly `https://crm.edscriptacademy.com`, then restart |
-| Script fails on `apt-get` | Server is not Ubuntu/Debian |
-| GitHub Action: `Permission denied (publickey)` | `SSH_PRIVATE_KEY`/`SSH_USER` wrong |
-| GitHub Action: `Host key verification failed` | Re-create `SSH_KNOWN_HOSTS` with `ssh-keyscan` |
+| 503 / 502 | `sudo -u lofcrm pm2 status`; `sudo -u lofcrm pm2 restart edscript-crm`; check the logs |
+| CyberPanel placeholder page still shows | Step 2 not run or failed – run it again |
+| Browser certificate warning | Step 2 not done, or *Issue SSL* was pressed in CyberPanel afterwards – run step 2 again |
+| *Sign-in from another site is not allowed* | `APP_BASE_URL` in the env file must be exactly `https://crm.edscriptacademy.com`, then restart |
+| Setup says port 8789 is in use | run step 1 again with `LOF_PORT=8790` (and use the same port in step 2) |
