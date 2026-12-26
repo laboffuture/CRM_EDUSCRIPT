@@ -33,7 +33,7 @@ crons = ["*/5 * * * *"]
 
 [vars]
 APP_ENV = "production"
-APP_BASE_URL = "https://crm.laboffuture.com"
+APP_BASE_URL = "https://crm.edscriptacademy.com"
 # "auto": an integration runs live when it is enabled in Configuration AND its secrets are set; otherwise mock.
 # "mock": force every integration to mock (staging / demos / tests).
 INTEGRATION_MODE = "auto"

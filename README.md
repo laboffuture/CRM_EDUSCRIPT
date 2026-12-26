@@ -89,7 +89,7 @@ Everything the console creates is flagged as test data, hidden from other users,
 
 ## Deploy
 
-**Step-by-step guide: [DEPLOY.md](DEPLOY.md).** In short – with a Cloudflare account ID and API token:
+**Step-by-step guide: [DEPLOY.md](DEPLOY.md).** Own server with CyberPanel (crm.edscriptacademy.com): [DEPLOY-CYBERPANEL.md](DEPLOY-CYBERPANEL.md). In short – with a Cloudflare account ID and API token:
 
 ```bash
 ./deploy.sh          # macOS / Linux   (Windows: .\deploy.ps1)

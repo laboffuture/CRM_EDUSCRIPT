@@ -134,7 +134,7 @@ const friendly = (msg: string) =>
  */
 export async function smtpSend(srv: SmtpServer, m: SmtpMessage | null, o: { connect?: SmtpConnect; timeoutMs?: number; helo?: string } = {}) {
   const conn = o.connect || workerdConnect;
-  const helo = o.helo || 'crm.laboffuture.com';
+  const helo = o.helo || 'crm.edscriptacademy.com';
   let s: Session | null = null;
   let timer: ReturnType<typeof setTimeout> | undefined;
   const run = async () => {
