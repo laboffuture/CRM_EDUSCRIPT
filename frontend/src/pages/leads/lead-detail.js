@@ -73,7 +73,15 @@ function leadTab(l, tab) {
         ['Programme interest', (l.interests || [l.prog]).map(PNAME).join(', ')],
         ['Open task', openTask(l) ? esc(openTask(l).type) + ' · ' + fDT(openTask(l).due) : '—'],
         ['First-call SLA', slaRule(l)],
-        ['Consents', 'WhatsApp ' + (l.wa ? '✓' : '✗') + ' · Email ' + (l.em ? '✓' : '✗') + ' · Phone call ' + (l.ph === false ? '✗' : l.ph ? '✓' : '–')],
+        [
+          'Consents',
+          'WhatsApp ' +
+            (l.wa ? '✓' : '✗') +
+            ' · Email ' +
+            (l.em ? '✓' : '✗') +
+            ' · Phone call ' +
+            (l.ph === false ? '✗' : l.ph ? '✓' : '–'),
+        ],
         ['Notes', esc(l.notes)],
       ]),
     )}${l.status === 'Open' ? card('Follow-up rule for ' + l.cat, S.cfg.cad[l.cat] ? `<p class="sm" style="margin:0">Initial follow-up within <b>${S.cfg.cad[l.cat].h} h</b>, then every <b>${S.cfg.cad[l.cat].every} days</b>${S.cfg.cad[l.cat].forD ? ' for ' + S.cfg.cad[l.cat].forD + ' days' : ''}. Editable under SLA & Follow-up Rules.</p>` : l.cat === 'No Response' ? `<p class="sm" style="margin:0">Attempt <b>${l.noResp} of ${S.cfg.life.noRespMax}</b>. The lead closes automatically after ${S.cfg.life.noRespMax} unanswered attempts. Retries follow the original category (${esc(l.origCat || '—')}).</p>` : '<p class="sm" style="margin:0">No follow-up. A standardised reason is mandatory.</p>') : ''}</div></div>`;
@@ -235,7 +243,10 @@ function leadTab(l, tab) {
         ['WhatsApp', l.wa ? bdg('Granted', 'ok') : bdg('Not granted', 'crit')],
         ['Email', l.em ? bdg('Granted', 'ok') : bdg('Not granted', 'crit')],
         ['Phone call', bdg(phConsent(l), l.ph === false ? 'crit' : l.ph ? 'ok' : '')],
-        ['Automation rule', 'Messages are blocked without matching consent; calls are blocked when phone-call consent is withdrawn'],
+        [
+          'Automation rule',
+          'Messages are blocked without matching consent; calls are blocked when phone-call consent is withdrawn',
+        ],
       ]),
     )}</div></div>`;
   }
@@ -389,7 +400,11 @@ Object.assign(ACT, {
     const l = leadById(d.id);
     // phone-call consent not recorded yet counts as given, so the first click withdraws it
     l[d.k] = d.k === 'ph' ? l.ph === false : !l[d.k];
-    addEv(l, 'sys', { wa: 'WhatsApp', em: 'Email', ph: 'Phone call' }[d.k] + ' consent ' + (l[d.k] ? 'recorded' : 'withdrawn'));
+    addEv(
+      l,
+      'sys',
+      { wa: 'WhatsApp', em: 'Email', ph: 'Phone call' }[d.k] + ' consent ' + (l[d.k] ? 'recorded' : 'withdrawn'),
+    );
     addAudit('Consent changed', l.id, d.k + ' → ' + l[d.k]);
     render();
     toast('Consent updated', 'ok');
@@ -495,9 +510,11 @@ function whatsappComposeMessage(template, lead) {
   const id = gupshupTemplateFor(template);
   if (!id) return F('Message', 'text', { t: 'textarea', rows: 5, v: msgFrom(template?.body || '', lead), req: 1 });
   const preview = gupshupTemplatePreview(template);
-  return `<p class="muted sm">Approved Gupshup template ${esc(id)}</p>${preview
-    ? `<div class="f"><label for="waTemplatePreview">Message preview</label><textarea id="waTemplatePreview" rows="5" readonly>${esc(preview)}</textarea></div>`
-    : '<p class="muted sm">Ask an administrator to copy the approved text into Settings → Configuration → Communication to see a preview here.</p>'}`;
+  return `<p class="muted sm">Approved Gupshup template ${esc(id)}</p>${
+    preview
+      ? `<div class="f"><label for="waTemplatePreview">Message preview</label><textarea id="waTemplatePreview" rows="5" readonly>${esc(preview)}</textarea></div>`
+      : '<p class="muted sm">Ask an administrator to copy the approved text into Settings → Configuration → Communication to see a preview here.</p>'
+  }`;
 }
 
 MODALS.wa = (m) => {
@@ -517,7 +534,7 @@ MODALS.mail = (m) => {
     title: 'Email – ' + l.parent,
     form: 'mail',
     ok: 'Send (simulated)',
-    body: `<input type="hidden" name="id" value="${l.id}">${!l.em ? `<div class="banner" style="background:var(--crit-bg);color:var(--crit)">No email consent recorded. Sending is blocked.</div>` : ''}<div class="fgrid">${F('To', 'to', { v: l.email, dis: 1 })}${F('Template', 'tpl', { opts: ts.map((t) => [t.id, t.n]), v: ts[0].id, chg: 'tplFill' })}${F('Subject', 'subj', { v: 'Your enquiry at Lab of Future ' + branchName(l.branch), req: 1, full: 1 })}${F('Message', 'text', { t: 'textarea', rows: 6, full: 1, v: msgFrom(ts[0].body, l), req: 1 })}</div>`,
+    body: `<input type="hidden" name="id" value="${l.id}">${!l.em ? `<div class="banner" style="background:var(--crit-bg);color:var(--crit)">No email consent recorded. Sending is blocked.</div>` : ''}<div class="fgrid">${F('To', 'to', { v: l.email, dis: 1 })}${F('Template', 'tpl', { opts: ts.map((t) => [t.id, t.n]), v: ts[0].id, chg: 'tplFill' })}${F('Subject', 'subj', { v: 'Your enquiry at EDSCRIPT ' + branchName(l.branch), req: 1, full: 1 })}${F('Message', 'text', { t: 'textarea', rows: 6, full: 1, v: msgFrom(ts[0].body, l), req: 1 })}</div>`,
   };
 };
 CHG.tplFill = (el) => {
@@ -702,17 +719,40 @@ SUB.transfer = (d, f) => {
     S.opps.forEach((o) => {
       if (o.lead === l.id) o.branch = l.branch; // same as an approved transfer
     });
-    addEv(l, 'sys', 'Moved ' + branchName(from) + ' → ' + branchName(l.branch) + ' by ' + me().name + ' (both branches are theirs) – ' + d.reason + (d.remarks ? ' – ' + d.remarks : ''));
+    addEv(
+      l,
+      'sys',
+      'Moved ' +
+        branchName(from) +
+        ' → ' +
+        branchName(l.branch) +
+        ' by ' +
+        me().name +
+        ' (both branches are theirs) – ' +
+        d.reason +
+        (d.remarks ? ' – ' + d.remarks : ''),
+    );
     addAudit('Lead moved between own branches', l.id, branchName(from) + ' → ' + branchName(l.branch));
     closeModal();
     toast('Lead moved to ' + branchName(l.branch) + ' – still assigned to you', 'ok');
     return;
   }
   if (!transferNeedsApproval()) {
-    applyTransfer(l, d.to, 'Branch transfer (no approval needed)', me().name + ' – ' + d.reason + (d.remarks ? ' – ' + d.remarks : ''), me().id);
+    applyTransfer(
+      l,
+      d.to,
+      'Branch transfer (no approval needed)',
+      me().name + ' – ' + d.reason + (d.remarks ? ' – ' + d.remarks : ''),
+      me().id,
+    );
     addAudit('Lead transferred', l.id, branchName(d.to) + ' – approval switched off');
     closeModal();
-    toast('Lead transferred to ' + branchName(l.branch) + (l.cslr ? ' – counsellor: ' + staffName(l.cslr) : ' – no counsellor available, left unassigned'), 'ok');
+    toast(
+      'Lead transferred to ' +
+        branchName(l.branch) +
+        (l.cslr ? ' – counsellor: ' + staffName(l.cslr) : ' – no counsellor available, left unassigned'),
+      'ok',
+    );
     return;
   }
   if (S.approvals.find((a) => a.type === 'Branch Transfer' && a.status === 'Pending' && a.payload.lead === l.id)) {

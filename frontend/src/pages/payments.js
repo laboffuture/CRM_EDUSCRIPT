@@ -90,12 +90,22 @@ PAGES.payCollect = () => {
     const s = stuById(pick.stu),
       out = r2(pick.total - pick.paid);
     const nr = (S.seq.rc[pick.branch] || 0) + 1;
-    const channel = S.payChannel?.enr === pick.id ? S.payChannel.value : usesUatSandboxCheckout(pick) ? 'online' : 'offline';
+    const channel =
+      S.payChannel?.enr === pick.id ? S.payChannel.value : usesUatSandboxCheckout(pick) ? 'online' : 'offline';
     const online = connected && channel === 'online';
     const paymentChannel = connected
-      ? F('Collect via', 'channel', { opts: [['online', 'Online payment link'], ['offline', 'Record payment received offline']], v: channel, chg: 'payChannel' })
+      ? F('Collect via', 'channel', {
+          opts: [
+            ['online', 'Online payment link'],
+            ['offline', 'Record payment received offline'],
+          ],
+          v: channel,
+          chg: 'payChannel',
+        })
       : '';
-    const receipt = pick.test ? 'Assigned when recorded (test receipt)' : 'RC-' + pick.branch + '-26-' + String(nr).padStart(4, '0') + ' (auto)';
+    const receipt = pick.test
+      ? 'Assigned when recorded (test receipt)'
+      : 'RC-' + pick.branch + '-26-' + String(nr).padStart(4, '0') + ' (auto)';
     const paymentFields = `${F('Payment method', 'method', { opts: S.cfg.pm, v: 'Card' })}${F('Payment reference', 'ref', { help: 'Card/UPI/bank reference. Required for non-cash.' })}${F('Transaction date', 'date', { t: 'date', v: TODAY, max: TODAY })}${F('Receipt number', 'rc', { v: receipt, dis: 1 })}`;
     const onlineButton = connected
       ? `<button class="btn primary" type="button" style="margin-top:12px" data-act="payLink" data-id="${esc(pick.id)}"${online ? '' : ' hidden'}${creatingPaymentLink ? ' disabled aria-busy="true"' : ''}>${ic('link')} ${creatingPaymentLink ? 'Creating link…' : S.paymentSandbox ? 'Create sandbox payment link' : 'Create payment link'}</button>`
@@ -136,7 +146,12 @@ PAGES.payCollect = () => {
       )
     : '';
   return (
-    ph('Payment Collection', connected ? 'Create an online payment link or record a payment already received' : 'Record fees received at the front desk') +
+    ph(
+      'Payment Collection',
+      connected
+        ? 'Create an online payment link or record a payment already received'
+        : 'Record fees received at the front desk',
+    ) +
     (connected ? '' : `<div class="banner">${ic('alert')}Payments recorded in the demo are simulated.</div>`) +
     `<div class="grid" style="grid-template-columns:minmax(260px,1fr) minmax(0,1.6fr)">${card(
       'Outstanding balances',
@@ -171,7 +186,8 @@ function payAmountIsValid(f, amt, e) {
 }
 SUB.pay = (d, f) => {
   if (d.channel === 'online') return;
-  const e = enrById(d.id), amt = +d.amt;
+  const e = enrById(d.id),
+    amt = +d.amt;
   if (!payAmountIsValid(f, amt, paymentEnrolment(e))) return;
   if (d.method !== 'Cash' && !String(d.ref).trim()) {
     setErr(f, 'ref', 'Reference is required for ' + d.method);
@@ -187,7 +203,11 @@ SUB.pay = (d, f) => {
     me().id,
   );
   const s = stuById(e.stu);
-  const recorded = !window.LOF_API ? 'Payment recorded (simulated)' : e.test ? 'Test payment recorded' : 'Payment recorded';
+  const recorded = !window.LOF_API
+    ? 'Payment recorded (simulated)'
+    : e.test
+      ? 'Test payment recorded'
+      : 'Payment recorded';
   notify(
     'pay',
     'ok',
@@ -210,7 +230,7 @@ MODALS.receipt = (m) => {
     title: 'Receipt preview',
     size: 'sm2',
     foot: `<button class="btn" data-act="closeModal">Close</button><button class="btn primary" data-act="genReceipt" data-id="${p.id}">Generate receipt (simulated)</button>`,
-    body: `<div class="rcpt"><h4>Lab of Future</h4><div class="muted sm">${esc(branchName(p.branch))} · Official receipt <span class="sim">Simulated</span></div><hr>${dl(
+    body: `<div class="rcpt"><h4>EDSCRIPT</h4><div class="muted sm">${esc(branchName(p.branch))} · Official receipt <span class="sim">Simulated</span></div><hr>${dl(
       [
         ['Receipt no.', `<span class="mono">${p.rc}</span>`],
         ['Date', fDT(p.at)],

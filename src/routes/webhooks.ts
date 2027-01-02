@@ -528,7 +528,7 @@ webhooks.all('/exotel/status', async (c) => {
   const callId = await repo.newId('call');
   const first = !l.fc && !incoming && st.status === 'Completed';
   await repo.put('call', {
-    id: callId, lead: l.id, dir: incoming ? 'Incoming' : 'Outgoing', from: incoming ? l.phone : 'LOF ' + branchName, to: incoming ? 'LOF ' + branchName : l.phone,
+    id: callId, lead: l.id, dir: incoming ? 'Incoming' : 'Outgoing', from: incoming ? l.phone : 'EDSCRIPT ' + branchName, to: incoming ? 'EDSCRIPT ' + branchName : l.phone,
     at: nowIso(), dur: st.durationMin, status: st.status, outcome: st.status === 'Completed' ? 'Connected – add outcome' : 'No answer', notes: 'Logged automatically from Exotel',
     rec: st.recordingUrl, first, by: staffId, sid: st.sid, test: repo.isTest || undefined,
   });
@@ -629,7 +629,7 @@ const parentPage = (c: any, title: string, msg: string, status = 200) => {
   c.header('content-security-policy', "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'");
   c.header('cache-control', 'no-store');
   const esc = (s: string) => s.replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' } as any)[ch]);
-  return c.html(`<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title><body style="font-family:Arial,sans-serif;display:grid;place-items:center;min-height:90vh;margin:0;background:#f3f5f9;color:#1b2633"><div style="background:#fff;border:1px solid #e1e6ee;border-radius:10px;padding:28px;max-width:420px;text-align:center"><h1 style="font-size:18px;color:#1d3557;margin:0 0 6px">Lab of Future</h1><h2 style="font-size:16px;margin:0 0 10px">${esc(title)}</h2><p style="margin:0;line-height:1.5">${esc(msg)}</p></div></body>`, status);
+  return c.html(`<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title><body style="font-family:Arial,sans-serif;display:grid;place-items:center;min-height:90vh;margin:0;background:#faf4ee;color:#1a1112"><div style="background:#fff;border:1px solid #ebe0d7;border-radius:10px;padding:28px;max-width:420px;text-align:center"><h1 style="font-size:18px;color:#7d0f14;margin:0 0 6px">EDSCRIPT</h1><h2 style="font-size:16px;margin:0 0 10px">${esc(title)}</h2><p style="margin:0;line-height:1.5">${esc(msg)}</p></div></body>`, status);
 };
 
 /**
@@ -688,7 +688,7 @@ webhooks.get('/pay/return', async (c) => {
     }
   }
   c.header('content-security-policy', "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'");
-  return c.html(`<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Payment</title><body style="font-family:Arial,sans-serif;display:grid;place-items:center;min-height:90vh;margin:0;background:#f3f5f9;color:#1b2633"><div style="background:#fff;border:1px solid #e1e6ee;border-radius:10px;padding:28px;max-width:420px;text-align:center"><h1 style="font-size:18px;color:#1d3557;margin:0 0 8px">Lab of Future</h1><p>${msg}</p></div></body>`);
+  return c.html(`<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Payment</title><body style="font-family:Arial,sans-serif;display:grid;place-items:center;min-height:90vh;margin:0;background:#faf4ee;color:#1a1112"><div style="background:#fff;border:1px solid #ebe0d7;border-radius:10px;padding:28px;max-width:420px;text-align:center"><h1 style="font-size:18px;color:#7d0f14;margin:0 0 8px">EDSCRIPT</h1><p>${msg}</p></div></body>`);
 });
 
 export { addAudit };

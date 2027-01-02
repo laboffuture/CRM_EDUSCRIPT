@@ -448,7 +448,7 @@ PAGES.reassign = () => {
           {
             h: 'Load',
             f: (s) =>
-              `<div class="bar" style="grid-template-columns:1fr;min-width:90px"><div class="tr"><i style="width:${Math.min(100, (load(s.id).w / s.max) * 100)}%;background:${load(s.id).w >= s.max ? 'var(--c6)' : load(s.id).w / s.max > 0.8 ? 'var(--c5)' : 'var(--c1)'}"></i></div></div>`,
+              `<div class="bar" style="grid-template-columns:1fr;min-width:90px"><div class="tr"><i style="width:${Math.min(100, (load(s.id).w / s.max) * 100)}%;background:${load(s.id).w >= s.max ? 'var(--c1)' : load(s.id).w / s.max > 0.8 ? 'var(--c5)' : 'var(--c2)'}"></i></div></div>`,
           },
           {
             h: 'Eligible for new leads',
@@ -534,7 +534,7 @@ PAGES.slaBreaches = () => {
   const st = ['On Track', 'Due Soon', 'Breached', 'Completed'].map((k) => ({
     l: k,
     v: leadScope().filter((l) => sla(l).s === k).length,
-    c: { 'On Track': 'var(--c1)', 'Due Soon': 'var(--c5)', Breached: 'var(--c6)', Completed: 'var(--c4)' }[k],
+    c: { 'On Track': 'var(--c2)', 'Due Soon': 'var(--c5)', Breached: 'var(--c1)', Completed: 'var(--c4)' }[k],
     go: kgo('leads', { sla: k }, { preset: 'all' }),
   }));
   const rs = open

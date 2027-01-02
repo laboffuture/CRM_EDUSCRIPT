@@ -14,7 +14,7 @@ import { allow } from '../lib/ratelimit';
 import { nowIso } from '../lib/db';
 import { EXACT_SEQS, BLOCK_SEQS } from '../lib/indexing';
 import { HttpError } from '../types';
-import { bootstrap } from '../sync/bootstrap';
+import { bootstrap, refresh } from '../sync/bootstrap';
 import { applySync } from '../sync/sync';
 import {
   createLead,
@@ -62,7 +62,12 @@ api.use('*', requireAuth);
 const wait = (c: any) => (p: Promise<unknown>) => c.executionCtx.waitUntil(p);
 
 // ------------------------------------------------------------------ state for the screens
-api.get('/bootstrap', async (c) => c.json(await bootstrap(c.env, c.get('repo'), c.get('user'), c.get('perms'))));
+// ?since=<cursor of the previous load> sends only what changed (or everything, when access may have changed)
+api.get('/bootstrap', async (c) => {
+  const since = c.req.query('since');
+  const args = [c.env, c.get('repo'), c.get('user'), c.get('perms')] as const;
+  return c.json(since ? await refresh(...args, since) : await bootstrap(...args));
+});
 
 api.put('/sync', async (c) => {
   const raw = await c.req.text();
@@ -959,7 +964,7 @@ api.post('/payments/links/:id/send', async (c) => {
     const ts = await repo.get<any>('student', src.stu);
     if (!ts) throw new HttpError(404, 'Student not found');
     const tp = (ts.parents || [])[0] || {};
-    const text = `Dear ${tp.name || 'Parent'}, please use this secure link to pay ${money(link.amount, link.currency)} for ${ts.first}'s enrolment at Lab of Future: ${link.url}${link.expires_at ? ' – the link is valid for 24 hours.' : ''} (TEST payment – Easebuzz sandbox, no real money is charged.)`;
+    const text = `Dear ${tp.name || 'Parent'}, please use this secure link to pay ${money(link.amount, link.currency)} for ${ts.first}'s enrolment at EDSCRIPT: ${link.url}${link.expires_at ? ' – the link is valid for 24 hours.' : ''} (TEST payment – Easebuzz sandbox, no real money is charged.)`;
     const r = await sendToParent(c.env, repo, ts, 'Email', text);
     if (!r.ok) throw new HttpError(502, r.status.replace(/^Failed – /, ''));
     await markLinkSent(c.env, link.id, { by: c.get('user').name, byId: c.get('user').id, via: 'Email', to: tp.email });
@@ -981,7 +986,7 @@ api.post('/payments/links/:id/send', async (c) => {
     if (!lead) throw new HttpError(404, 'Lead not found');
     const progs = await repo.many<any>('program');
     const prog = (progs.find((p) => p.id === opp.prog) || { name: opp.prog }).name;
-    const text = `Dear ${lead.parent || 'Parent'}, please use this secure link to pay ${money(link.amount, link.currency)} for ${opp.student}'s enrolment in ${prog} at Lab of Future: ${linkUrl} – the seat is confirmed as soon as the payment is received. The link is valid for 24 hours.`;
+    const text = `Dear ${lead.parent || 'Parent'}, please use this secure link to pay ${money(link.amount, link.currency)} for ${opp.student}'s enrolment in ${prog} at EDSCRIPT: ${linkUrl} – the seat is confirmed as soon as the payment is received. The link is valid for 24 hours.`;
     const id = await repo.newId('cm');
     await repo.put('comm', {
       id,
@@ -1015,7 +1020,7 @@ api.post('/payments/links/:id/send', async (c) => {
   const opp = order.opp ? await repo.get<any>('opp', order.opp) : null;
   const lead = opp ? await repo.get<any>('lead', opp.lead) : null;
   const parent = (s?.parents || [])[0] || {};
-  const text = `Dear ${lead?.parent || parent.name || 'Parent'}, please use this secure link to pay ${money(link.amount, link.currency)} for ${s.first}'s enrolment at Lab of Future: ${linkUrl}${link.expires_at ? ' – the link is valid for 24 hours.' : ''}`;
+  const text = `Dear ${lead?.parent || parent.name || 'Parent'}, please use this secure link to pay ${money(link.amount, link.currency)} for ${s.first}'s enrolment at EDSCRIPT: ${linkUrl}${link.expires_at ? ' – the link is valid for 24 hours.' : ''}`;
   if (lead) {
     const id = await repo.newId('cm');
     await repo.put('comm', {

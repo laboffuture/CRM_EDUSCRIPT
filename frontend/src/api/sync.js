@@ -36,6 +36,7 @@ wizCheckOrder = async function (selection) {
 var snap = {},
   snapSet = {},
   busy = false,
+  saves = 0, // finished saves; a refresh that started before one is ignored
   again = false,
   deferredRender = false;
 function takeSnap() {
@@ -208,6 +209,7 @@ function flush() {
     })
     .then(function () {
       busy = false;
+      saves++;
       setSaving(false);
       if (again) {
         again = false;

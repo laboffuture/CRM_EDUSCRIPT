@@ -92,6 +92,25 @@ Nightly copy of the EdScript database (`sudo crontab -e`):
 Copy backups off the server too, and keep a safe copy of `/home/lofcrm/edscript-crm-data/env`. **Never change
 `JWT_SECRET`** once people use the CRM.
 
+### Restore the copy made before an update
+
+Every update first copies the database to `/home/lofcrm/edscript-crm-data/state/backups/` (newest 10 kept; if the copy fails, nothing is
+updated). **Restoring loses everything entered since that copy.** Use the file and the "previous version" shown in the
+deployment log:
+
+```bash
+sudo -u lofcrm -H bash
+pm2 stop edscript-crm
+copy=/home/lofcrm/edscript-crm-data/state/backups/crm-<date>-<id>.sqlite
+db=$(find /home/lofcrm/edscript-crm-data/state/v3/d1 -name '*.sqlite' ! -name 'metadata*')   # must be exactly one file
+mkdir -p ~/before-restore && mv "$db"* ~/before-restore/           # keeps the current database, just in case
+cp "$copy" "$db"
+cd /home/lofcrm/edscript-crm && git reset --hard <previous version> && npm ci && node scripts/patch-frontend.mjs
+pm2 start edscript-crm
+```
+
+These copies are on the same disk as the CRM: they protect against a bad update, not against losing the server.
+
 ## 6. Integrations
 
 Edit `sudo -u lofcrm nano /home/lofcrm/edscript-crm-data/env`, then `sudo -u lofcrm pm2 restart edscript-crm`.

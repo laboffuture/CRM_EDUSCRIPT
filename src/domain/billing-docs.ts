@@ -1,11 +1,11 @@
 // Invoice and receipt for a payment: the layout parents receive after paying (PDF attachments and the e-mail body)
 // and the printable copy staff open from Payments. The invoice covers the enrolment (fee lines, tax, paid, due);
-// the receipt confirms one payment with the payment history up to it. Both carry the Lab of Future logo.
+// the receipt confirms one payment with the payment history up to it. Both carry the EDSCRIPT logo.
 import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFPage } from 'pdf-lib';
 import type { Repo } from '../lib/db';
 import { r2, branchGst } from './core';
 import { instStatus } from './terms';
-import { LOF_LOGO_PNG_B64, LOF_LOGO_SIZE } from '../assets/lof-logo';
+import { EDSCRIPT_LOGO_PNG_B64, EDSCRIPT_LOGO_SIZE } from '../assets/edscript-logo';
 
 export interface DocLine { desc: string; sub?: string; qty: number; unit: number; amount: number }
 export interface GstSummary {
@@ -105,7 +105,7 @@ export async function loadBillingDoc(repo: Repo, paymentId: string, projection?:
     invoiceNo: e?.id ? 'INV-' + String(e.id).replace(/^EN-/, '') : 'INV-' + p.id, receiptNo: p.rc || p.id,
     issued: e?.date || p.at, paidAt: p.at, due, cur, lines, subtotal, taxLabel, tax, total, taxes, gst,
     amountPaid: r2(+p.amt || 0), paidToDate, amountDue,
-    from: { name: 'Lab of Future', lines: [real(b?.name) ? clean(b.name) + ' branch' : '', real(b?.address), cityLine !== real(b?.address) ? cityLine : '', real(b?.phone), real(b?.email), real(b?.gstin) ? 'GSTIN: ' + clean(b.gstin) : '', real(b?.pan) ? 'PAN: ' + clean(b.pan) : ''].filter(Boolean) },
+    from: { name: 'EDSCRIPT', lines: [real(b?.name) ? clean(b.name) + ' branch' : '', real(b?.address), cityLine !== real(b?.address) ? cityLine : '', real(b?.phone), real(b?.email), real(b?.gstin) ? 'GSTIN: ' + clean(b.gstin) : '', real(b?.pan) ? 'PAN: ' + clean(b.pan) : ''].filter(Boolean) },
     billTo: { name: real(parent.name) || studentName || 'Parent / guardian', lines: [real(parent.email), real(parent.mobile), studentName ? `Student: ${studentName} (${s.id})` : ''].filter(Boolean) },
     history: upto.map((x) => ({ method: clean(x.method) + (real(x.ref) && !/^(cash)$/i.test(clean(x.method)) ? ' · ' + clean(x.ref) : ''), at: x.at, amount: r2(+x.amt || 0), receiptNo: x.rc || x.id })),
     student: studentName, studentId: s?.id || p.stu || '', enrolmentId: e?.id || '', paymentId: p.id,
@@ -129,11 +129,11 @@ const gstRows = (d: BillingDoc, kind: 'invoice' | 'receipt'): [string, number, n
 /** Draws one invoice or receipt page in the agreed layout. */
 async function renderPdf(d: BillingDoc, kind: 'invoice' | 'receipt'): Promise<Uint8Array> {
   const pdf = await PDFDocument.create();
-  pdf.setTitle(`${kind === 'invoice' ? 'Tax Invoice ' + d.invoiceNo : 'Receipt ' + d.receiptNo} – Lab of Future`);
-  pdf.setAuthor('Lab of Future'); pdf.setCreator('Lab of Future CRM'); pdf.setProducer('Lab of Future CRM');
+  pdf.setTitle(`${kind === 'invoice' ? 'Tax Invoice ' + d.invoiceNo : 'Receipt ' + d.receiptNo} – EDSCRIPT`);
+  pdf.setAuthor('EDSCRIPT'); pdf.setCreator('EDSCRIPT CRM'); pdf.setProducer('EDSCRIPT CRM');
   const page = pdf.addPage([W, H]);
   const reg = await pdf.embedFont(StandardFonts.Helvetica), bold = await pdf.embedFont(StandardFonts.HelveticaBold);
-  const logo = await pdf.embedPng(Uint8Array.from(atob(LOF_LOGO_PNG_B64), (ch) => ch.charCodeAt(0)));
+  const logo = await pdf.embedPng(Uint8Array.from(atob(EDSCRIPT_LOGO_PNG_B64), (ch) => ch.charCodeAt(0)));
 
   // Standard PDF fonts cover Western characters only; anything else prints as "?"
   const ok = new Map<string, boolean>();
@@ -151,7 +151,7 @@ async function renderPdf(d: BillingDoc, kind: 'invoice' | 'receipt'): Promise<Ui
 
   // Logo top right. The invoice is a "Tax Invoice": its title is centred on its own line under the logo, with
   // "CANCELLED" under it when the payment was cancelled. The receipt keeps its title on the left, beside the logo.
-  const lw = 170, lh = (lw * LOF_LOGO_SIZE.h) / LOF_LOGO_SIZE.w;
+  const lw = 150, lh = (lw * EDSCRIPT_LOGO_SIZE.h) / EDSCRIPT_LOGO_SIZE.w;
   page.drawImage(logo, { x: R - lw, y: H - 60 - lh, width: lw, height: lh });
   let y = H - 112;
   if (kind === 'invoice') {
@@ -256,7 +256,7 @@ async function renderPdf(d: BillingDoc, kind: 'invoice' | 'receipt'): Promise<Ui
     ? `Student ${d.student} (${d.studentId}) · ${d.enrolmentId}. Payments are confirmed with a receipt.`
     : `This receipt confirms payment received for ${d.student} (${d.studentId}). Payment ID ${d.paymentId}.`;
   rule(70); text(page, foot, L, 54, { size: 8, color: MUTED, max: R - L });
-  text(page, 'Lab of Future · Be Curious', L, 40, { size: 8, color: MUTED });
+  text(page, 'EDSCRIPT · Career Accelerator Academy', L, 40, { size: 8, color: MUTED });
   return pdf.save();
 }
 
@@ -271,7 +271,7 @@ export const docFileNames = (d: BillingDoc) => ({
 
 // ------------------------------------------------------------------------------------------------ HTML
 const esc = (s: unknown) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
-export const logoDataUri = () => 'data:image/png;base64,' + LOF_LOGO_PNG_B64;
+export const logoDataUri = () => 'data:image/png;base64,' + EDSCRIPT_LOGO_PNG_B64;
 
 /** The invoice or receipt as HTML (e-mail-safe: tables and inline styles only). `logo` is a URL or data URI. */
 export function docHtml(d: BillingDoc, kind: 'invoice' | 'receipt', logo: string) {
@@ -303,8 +303,8 @@ export function docHtml(d: BillingDoc, kind: 'invoice' | 'receipt', logo: string
   return `<div style="max-width:720px;margin:0 auto;background:#fff;padding:32px;font-family:Inter,Arial,Helvetica,sans-serif;color:#0f1729">
 ${kind === 'invoice'
     // Tax invoice: title centred across the page (an empty cell as wide as the logo balances it), "CANCELLED" under it
-    ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="right" style="vertical-align:top"><img src="${esc(logo)}" alt="Lab of Future" width="190" style="display:block;width:190px;max-width:45vw;height:auto;border:0;margin-left:auto"></td></tr><tr><td align="center" style="padding-top:18px;font-size:30px;font-weight:700;text-align:center">Tax Invoice${d.cancelled ? '<div style="font-size:15px;color:#b42318;margin-top:4px">CANCELLED</div>' : ''}</td></tr></table>`
-    : `<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td style="font-size:30px;font-weight:700;vertical-align:top">Receipt${d.cancelled ? ' – CANCELLED' : ''}</td><td align="right" style="vertical-align:top"><img src="${esc(logo)}" alt="Lab of Future" width="190" style="display:block;width:190px;max-width:45vw;height:auto;border:0"></td></tr></table>`}
+    ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="right" style="vertical-align:top"><img src="${esc(logo)}" alt="EDSCRIPT" width="160" style="display:block;width:160px;max-width:45vw;height:auto;border:0;margin-left:auto"></td></tr><tr><td align="center" style="padding-top:18px;font-size:30px;font-weight:700;text-align:center">Tax Invoice${d.cancelled ? '<div style="font-size:15px;color:#b42318;margin-top:4px">CANCELLED</div>' : ''}</td></tr></table>`
+    : `<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td style="font-size:30px;font-weight:700;vertical-align:top">Receipt${d.cancelled ? ' – CANCELLED' : ''}</td><td align="right" style="vertical-align:top"><img src="${esc(logo)}" alt="EDSCRIPT" width="160" style="display:block;width:160px;max-width:45vw;height:auto;border:0"></td></tr></table>`}
 ${d.sandbox ? '<p style="font-weight:700">SANDBOX TEST PAYMENT</p>' : ''}
 <table role="presentation" cellpadding="0" cellspacing="0" style="margin-top:22px">${meta}</table>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:28px"><tr><td width="50%" style="vertical-align:top;padding-right:12px">${block(d.from.name, '', d.from.lines)}</td><td width="50%" style="vertical-align:top">${block('Bill to', d.billTo.name, d.billTo.lines)}</td></tr></table>

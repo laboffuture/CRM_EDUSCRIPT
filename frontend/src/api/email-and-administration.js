@@ -412,7 +412,7 @@ CFG.mailOut = function () {
       F('Sender name', 'fromName', {
         v: o.fromName,
         req: 1,
-        help: 'Shown to parents as the sender, e.g. Lab of Future',
+        help: 'Shown to parents as the sender, e.g. EDSCRIPT',
       }) +
       F('Reply-to address', 'replyTo', {
         v: o.replyTo,
@@ -436,7 +436,7 @@ CFG.mailOut = function () {
         rows: 4,
         v: o.signature,
         full: 1,
-        ph: 'Lab of Future\n+971 4 000 0000 · laboffuture.com',
+        ph: 'EDSCRIPT\n+971 4 000 0000 · edscriptacademy.com',
         help: 'Added to the end of every e-mail',
       }) +
       '</div>',
@@ -1834,7 +1834,7 @@ var MA_KINDS = [
   [
     'receipt',
     'Receipt confirmations',
-    'Confirms each payment with the receipt in the e-mail and the invoice and receipt attached as PDFs (Lab of Future layout).',
+    'Confirms each payment with the receipt in the e-mail and the invoice and receipt attached as PDFs (EDSCRIPT layout).',
   ],
 ];
 function maLoad() {
@@ -2061,7 +2061,7 @@ function etReceiptExtras(t) {
   var chip = function (n) { return '<span class="badge" style="display:inline-flex;gap:6px;align-items:center;padding:5px 10px">' + ic('download') + esc(n) + '</span>'; };
   return '<div style="padding:12px 14px;border-top:1px solid var(--bd);background:var(--bg2,rgba(127,127,127,.06))">' +
     '<div class="sm" style="margin-bottom:8px"><b>Sent with this message</b> <span class="muted xs">– automatically, after each payment (Email Automation → Receipt confirmations' + (a.receipt && a.receipt.on ? ', on' : ', currently off') + ')</span></div>' +
-    '<div class="xs muted" style="margin-bottom:8px">Below the message: the receipt in the Lab of Future layout – amount paid, items, VAT, totals and payment history.</div>' +
+    '<div class="xs muted" style="margin-bottom:8px">Below the message: the receipt in the EDSCRIPT layout – amount paid, items, VAT, totals and payment history.</div>' +
     '<div class="row" style="gap:8px;flex-wrap:wrap">' + chip('Invoice-' + inv + '.pdf') + chip('Receipt-' + rc + '.pdf') + '</div></div>';
 }
 

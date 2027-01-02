@@ -1,7 +1,51 @@
 /* GET /bootstrap: branch-scoped data and settings into the screens. */
+let loadCursor = null; // position of the last load; background refresh asks only for what changed after it
+/** Lists shown newest first; new records go on top of these and at the end of the others (same order as a full load). */
+const NEWEST_FIRST = ['leads', 'opps', 'calls', 'approvals', 'notifs', 'audit'];
+
+function applyCheckout(b) {
+  S.checkoutPayments = b.checkoutPayments || [];
+  S.checkoutLms = b.checkoutLms || [];
+  S.checkoutOrderIds = new Set(
+    S.enr.filter((enrollment) => enrollment.sandboxSource).map((enrollment) => enrollment.id),
+  );
+  S.checkoutPaid = new Map();
+  for (const payment of S.checkoutPayments) {
+    S.checkoutPaid.set(payment.enr, (S.checkoutPaid.get(payment.enr) || 0) + payment.amt);
+  }
+}
+
+/** Background refresh: put the changed records into the lists already on screen. */
+function applyChanges(b) {
+  const calls = [];
+  for (const [coll, docs] of Object.entries(b.changes)) {
+    if (!COLL[coll]) continue;
+    const created = new Set(b.created[coll]);
+    const position = new Map(S[coll].map((d, i) => [d.id, i]));
+    const list = S[coll].slice();
+    const added = [];
+    for (const d of docs) {
+      const i = position.get(d.id);
+      if (i === undefined || created.has(d.id)) added.push(d);
+      else list[i] = d;
+      if (coll === 'ms') calls.push([d, snap.ms.get(d.id)]);
+      snap[coll].set(d.id, JSON.stringify(d));
+    }
+    const moved = new Set(added.map((d) => d.id));
+    const rest = moved.size ? list.filter((d) => !moved.has(d.id)) : list;
+    S[coll] = NEWEST_FIRST.includes(coll) ? added.concat(rest) : rest.concat(added);
+  }
+  applyCheckout(b);
+  if (S.wiz) wizReconcileStudent();
+  calls.forEach(function ([call, previous]) {
+    if (previous) logLmsCallChange(call, previous);
+    watchLmsCall(call);
+  });
+}
 function applyBootstrap(b, keepUi) {
   const previousCalls = keepUi ? snap.ms : null;
   SERVER = b.server;
+  loadCursor = b.cursor || null;
   if (!keepUi) {
     stopLmsPolling();
     S = seed(); // UI state shape from the prototype; data is replaced below
@@ -15,15 +59,7 @@ function applyBootstrap(b, keepUi) {
   // opportunity payment links: live Easebuzz, or the Easebuzz test checkout on development/UAT
   S.oppLinkOn = b.server.payments?.oppLinks ?? !S.paymentSandbox;
   S.branchIdEdit = !!b.server.branchIdEdit; // System Administrator may change a branch Short ID (not on the live site)
-  S.checkoutPayments = b.data.checkoutPayments || [];
-  S.checkoutLms = b.data.checkoutLms || [];
-  S.checkoutOrderIds = new Set(
-    S.enr.filter((enrollment) => enrollment.sandboxSource).map((enrollment) => enrollment.id),
-  );
-  S.checkoutPaid = new Map();
-  for (const payment of S.checkoutPayments) {
-    S.checkoutPaid.set(payment.enr, (S.checkoutPaid.get(payment.enr) || 0) + payment.amt);
-  }
+  applyCheckout(b.data);
   SETTINGS.forEach(function (k) {
     S[k] = b.data[k] || {};
   });
@@ -57,11 +93,27 @@ function applyBootstrap(b, keepUi) {
     watchLmsCall(call);
   });
 }
+/** reload(true) replaces everything on screen (after a failed save); reload(false) fetches only what changed. */
 function reload(force) {
   if (!force && (busy || (S.modal?.t !== 'plink' && (S.modal || userIsTyping())))) return Promise.resolve();
-  return req('GET', '/bootstrap').then(function (b) {
+  const session = S,
+    since = force ? null : loadCursor,
+    savesBefore = saves;
+  return req('GET', '/bootstrap' + (since ? '?since=' + encodeURIComponent(since) : '')).then(function (b) {
+    if (S !== session) return;
+    if (!force) {
+      // Something was saved, edited or loaded while waiting: this answer is out of date, the next refresh catches up
+      if (busy || saves !== savesBefore || loadCursor !== since) return;
+      const unsaved = diff(true);
+      if (unsaved.changes.length || unsaved.settings.length) return;
+    }
     NOW = new Date();
-    applyBootstrap(b, true);
+    if (b.data) applyBootstrap(b, true);
+    else {
+      if (!b.unchanged) applyChanges(b);
+      loadCursor = b.cursor;
+      S.seq = makeSeq(b.seq);
+    }
     refreshPaymentLinkProgress();
     safeRender();
   });
@@ -69,7 +121,7 @@ function reload(force) {
 function start() {
   var app = document.getElementById('app');
   app.innerHTML =
-    '<div style="display:grid;place-items:center;height:100%;color:var(--muted)">Loading Lab of Future CRM…</div>';
+    '<div style="display:grid;place-items:center;height:100%;color:var(--muted)">Loading EDSCRIPT CRM…</div>';
   return req('GET', '/bootstrap')
     .then(function (b) {
       applyBootstrap(b, false);

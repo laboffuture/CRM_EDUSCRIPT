@@ -208,7 +208,7 @@ export async function sendComm(env: Env, repo: Repo, commId: string) {
       if (!l.email) throw new Error('No e-mail address on lead');
       const mode = modeFor(env, cfg, 'email', isTest);
       const branch = await repo.get<any>('branch', l.branch);
-      const subject = c.subj || tpl?.subject || `Your enquiry at Lab of Future ${branch?.name || ''}`.trim();
+      const subject = c.subj || tpl?.subject || `Your enquiry at EDSCRIPT ${branch?.name || ''}`.trim();
       const r = await deliverEmail(env, cfg, { mode, isTest }, { to: l.email, subject, text: c.text, ref: c.id, inReplyTo: c.inReplyTo, references: c.refs });
       c.mailId = r.id;
       c.status = mode === 'live' ? 'Sent' : 'Sent (mock)';
@@ -238,7 +238,7 @@ export async function sendStudentMail(env: Env, repo: Repo, studentId: string, i
       try {
         const d = await loadBillingDoc(repo, String(entry.docs.payment));
         if (d) {
-          const names = docFileNames(d), logo = `${String(env.APP_BASE_URL || '').replace(/\/+$/, '')}/lof-logo.png`;
+          const names = docFileNames(d), logo = `${String(env.APP_BASE_URL || '').replace(/\/+$/, '')}/edscript-logo.png`;
           extra = {
             html: paymentEmailHtml(entry.text, d, logo),
             attachments: [
@@ -251,7 +251,7 @@ export async function sendStudentMail(env: Env, repo: Repo, studentId: string, i
         console.warn(`invoice/receipt for ${entry.docs.payment} not attached:`, err?.message || err); // the text e-mail still goes out
       }
     }
-    const r = await deliverEmail(env, cfg, { mode, isTest: repo.isTest || !!s.test }, { to, subject: entry.subject || `Welcome to Lab of Future – ${s.first} ${s.last} (${s.id})`, text: entry.text, ref: s.id, inReplyTo: entry.inReplyTo, references: entry.refs, ...extra });
+    const r = await deliverEmail(env, cfg, { mode, isTest: repo.isTest || !!s.test }, { to, subject: entry.subject || `Welcome to EDSCRIPT – ${s.first} ${s.last} (${s.id})`, text: entry.text, ref: s.id, inReplyTo: entry.inReplyTo, references: entry.refs, ...extra });
     if (extra.attachments) entry.attached = extra.attachments.map((a) => a.filename);
     entry.mailId = r.id;
     entry.status = mode === 'live' ? 'Sent' : 'Sent (mock)';
@@ -381,7 +381,7 @@ export async function createPaymentLink(env: Env, repo: Repo, enrId: string, amo
   const program = await repo.get<any>('program', e.prog);
   return makeLink(env, paymentRepo, {
     amount: amt, currency: e.cur, enrollmentId: e.id, sandbox, createdBy, createdById: opts.createdById,
-    kind: opts.kind || 'collect', description: `Lab of Future – ${program?.name || e.prog} – ${s?.first || ''} ${s?.last || ''} (${e.id})`,
+    kind: opts.kind || 'collect', description: `EDSCRIPT – ${program?.name || e.prog} – ${s?.first || ''} ${s?.last || ''} (${e.id})`,
     customer: { name: parent.name || [s?.first, s?.last].filter(Boolean).join(' '), email: parent.email, phone: parent.mobile },
   });
 }
@@ -524,7 +524,7 @@ export async function createWalkInPaymentLink(env: Env, repo: Repo, user: User, 
     const link = await makeLink(env, repo, {
       amount: amt, currency: e.cur, enrollmentId: e.id, sandbox: false, createdBy: user.name, createdById: user.id,
       draft, draftBy: user.id, kind: 'walk-in',
-      description: `Lab of Future – ${program?.name || e.prog} – ${s.first} ${s.last} (${e.id})`,
+      description: `EDSCRIPT – ${program?.name || e.prog} – ${s.first} ${s.last} (${e.id})`,
       customer: { name: parent.name, email: parent.email, phone: parent.mobile },
     });
     return { ...link, kind: 'walk-in' };
@@ -559,7 +559,7 @@ export async function createOppPaymentLink(env: Env, repo: Repo, user: User, per
   // One open link per opportunity: a new one replaces the previous (a payment on an older link still enrols only once)
   const link = await makeLink(env, repo, {
     amount: amt, currency: e.cur, enrollmentId: e.id, sandbox: easebuzzEnvironment(env) === 'test', createdBy: user.name, createdById: user.id, oppId, draft: JSON.stringify(draft), draftBy: user.id, kind: 'opp',
-    description: `Lab of Future – ${(programs.find((p) => p.id === e.prog) || { name: e.prog }).name} – ${stu ? `${stu.first} ${stu.last}` : opp.student} (${oppId})`,
+    description: `EDSCRIPT – ${(programs.find((p) => p.id === e.prog) || { name: e.prog }).name} – ${stu ? `${stu.first} ${stu.last}` : opp.student} (${oppId})`,
     customer: { name: parent.name || lead?.parent || opp.parent || opp.student, email: parent.email || lead?.email, phone: parent.mobile || lead?.phone },
   });
   await env.DB.prepare("UPDATE payment_links SET status='replaced' WHERE opp_id=? AND status='created' AND draft IS NOT NULL AND rowid<(SELECT rowid FROM payment_links WHERE id=?)").bind(oppId, link.id).run();
@@ -609,7 +609,7 @@ export async function reopenTelrOrder(env: Env, repo: Repo, link: any) {
   const cfg = await repo.setting<any>('cfg');
   const base = env.APP_BASE_URL.replace(/\/+$/, '');
   const r = await telrCreate({ env, mode: modeFor(env, cfg, 'telr', !!link.is_test), isTest: !!link.is_test }, {
-    linkId: link.id, amount: link.amount, currency: link.currency, description: `Lab of Future – payment ${link.id}`, customer: { name, email, phone },
+    linkId: link.id, amount: link.amount, currency: link.currency, description: `EDSCRIPT – payment ${link.id}`, customer: { name, email, phone },
     returnUrl: `${base}/webhooks/pay/return?link=${link.id}`, callbackUrl: `${base}/webhooks/telr`,
   });
   await env.DB.prepare("UPDATE payment_links SET provider_ref=?, url=? WHERE id=? AND status='created'").bind(r.providerRef, r.url, link.id).run();

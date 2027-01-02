@@ -114,7 +114,7 @@
     canvas.width = innerWidth * dpr;
     canvas.height = innerHeight * dpr;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    var colors = ['#D53A28', '#D53A28', '#E8604F', '#3A66C4', '#7BA2EA', '#FFFFFF'];
+    var colors = ['#D0101B', '#D0101B', '#EF3A36', '#25B7C4', '#8EDCE4', '#FFFFFF'];
     var parts = [];
     for (var i = 0; i < (big ? 160 : 90); i++) {
       var a = Math.random() * Math.PI * 2,
@@ -464,7 +464,7 @@
             num: 1,
             unit: ' student',
             title: name + ' – ' + progName(e.prog),
-            sub: 'Welcome to Lab of Future!',
+            sub: 'Welcome to EDSCRIPT!',
             from: 0,
             to: 100,
             ringText: '✓',

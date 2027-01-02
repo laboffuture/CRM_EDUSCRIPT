@@ -214,8 +214,8 @@ function setupReportExports() {
 
     if (pIdx === 0) {
       // Branding Header
-      stream.push('0.114 0.208 0.341 rg'); // #1d3557 deep navy
-      stream.push('BT /F2 15 Tf ' + margin + ' ' + (curY - 14) + ' Td (Lab of Future CRM) Tj ET');
+      stream.push('0.490 0.059 0.078 rg'); // #7d0f14 maroon
+      stream.push('BT /F2 15 Tf ' + margin + ' ' + (curY - 14) + ' Td (EDSCRIPT CRM) Tj ET');
 
       // Date
       stream.push('0.45 0.50 0.55 rg');
@@ -264,7 +264,7 @@ function setupReportExports() {
     }
 
     // Table Header Background
-    stream.push('0.114 0.208 0.341 rg');
+    stream.push('0.490 0.059 0.078 rg');
     stream.push(
       margin + ' ' + (curY - headerHeight).toFixed(2) + ' ' + contentWidth.toFixed(2) + ' ' + headerHeight + ' re f',
     );
@@ -356,13 +356,7 @@ function setupReportExports() {
     // Page Footer
     stream.push('0.50 0.55 0.60 rg');
     stream.push(
-      'BT /F1 7.5 Tf ' +
-        margin +
-        ' ' +
-        margin +
-        ' Td (' +
-        escapePdf('Lab of Future CRM   *   Confidential') +
-        ') Tj ET',
+      'BT /F1 7.5 Tf ' + margin + ' ' + margin + ' Td (' + escapePdf('EDSCRIPT CRM   *   Confidential') + ') Tj ET',
     );
     stream.push(
       'BT /F1 7.5 Tf ' +
@@ -495,7 +489,7 @@ function setupReportExports() {
       '</x:Name>' +
       '<x:WorksheetOptions><x:DisplayGridlines/></x:WorksheetOptions></x:ExcelWorksheet></x:ExcelWorksheets></x:ExcelWorkbook></xml><![endif]-->' +
       '<style>' +
-      'th { background-color: #1d3557; color: #ffffff; font-weight: bold; border: 1px solid #cccccc; padding: 6px 10px; font-family: Arial, sans-serif; }' +
+      'th { background-color: #7d0f14; color: #ffffff; font-weight: bold; border: 1px solid #cccccc; padding: 6px 10px; font-family: Arial, sans-serif; }' +
       'td { border: 1px solid #e2e8f0; padding: 5px 8px; font-family: Arial, sans-serif; font-size: 13px; }' +
       '.even { background-color: #f8fafc; }' +
       '</style></head><body>' +
@@ -504,7 +498,7 @@ function setupReportExports() {
       '</h2>' +
       '<p style="color:#64748b;font-size:12px">Generated: ' +
       escXml(new Date().toLocaleString('en-GB')) +
-      ' | Lab of Future CRM</p>' +
+      ' | EDSCRIPT CRM</p>' +
       '<table><thead><tr>' +
       cols
         .map(function (c) {
@@ -535,7 +529,7 @@ function setupReportExports() {
     var data = {
       report: title,
       generated_at: new Date().toISOString(),
-      system: 'Lab of Future CRM',
+      system: 'EDSCRIPT CRM',
       filters: filters || null,
       note: note || null,
       total_records: rows.length,
@@ -609,7 +603,7 @@ function setupReportExports() {
       '<!doctype html><html lang="en"><head><meta charset="utf-8">' +
       '<title>' +
       escH(title) +
-      ' - Lab of Future CRM</title>' +
+      ' - EDSCRIPT CRM</title>' +
       '<style>' +
       '@page { size: ' +
       (cols.length > 6 ? 'landscape' : 'portrait') +
@@ -617,7 +611,7 @@ function setupReportExports() {
       'body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; color: #1e293b; margin: 0; background: #f8fafc; font-size: 13px; line-height: 1.4; }' +
       '.wrap { max-width: 1080px; margin: 20px auto; background: #fff; padding: 28px 32px; border-radius: 8px; box-shadow: 0 1px 4px rgba(0,0,0,0.08); }' +
       '.bar { display: flex; align-items: center; justify-content: space-between; padding-bottom: 16px; margin-bottom: 20px; border-bottom: 2px solid #e2e8f0; }' +
-      '.brand { font-size: 18px; font-weight: 700; color: #1d3557; letter-spacing: -0.3px; }' +
+      '.brand { font-size: 18px; font-weight: 700; color: #7d0f14; letter-spacing: -0.3px; }' +
       '.meta { font-size: 12px; color: #64748b; }' +
       '.title-section { margin-bottom: 18px; }' +
       'h1 { font-size: 20px; font-weight: 700; color: #0f172a; margin: 0 0 6px; }' +
@@ -627,15 +621,15 @@ function setupReportExports() {
       '.c-row { display: flex; align-items: center; margin: 6px 0; font-size: 12px; }' +
       '.c-lbl { width: 150px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }' +
       '.c-track { flex: 1; height: 14px; background: #e2e8f0; border-radius: 3px; margin: 0 10px; overflow: hidden; }' +
-      '.c-fill { height: 100%; background: #3b82f6; border-radius: 3px; }' +
+      '.c-fill { height: 100%; background: #b81a1b; border-radius: 3px; }' +
       '.c-val { width: 60px; text-align: right; font-weight: 600; color: #1e293b; }' +
       'table { width: 100%; border-collapse: collapse; margin-top: 14px; font-size: 12px; }' +
-      'th { background: #1d3557; color: #fff; text-align: left; padding: 8px 10px; font-weight: 600; border: 1px solid #1d3557; }' +
+      'th { background: #7d0f14; color: #fff; text-align: left; padding: 8px 10px; font-weight: 600; border: 1px solid #7d0f14; }' +
       'td { padding: 6px 10px; border-bottom: 1px solid #e2e8f0; }' +
       'tr:nth-child(even) td { background: #f8fafc; }' +
       '.foot { margin-top: 24px; padding-top: 12px; border-top: 1px solid #e2e8f0; display: flex; justify-content: space-between; font-size: 11px; color: #94a3b8; }' +
       '.actions { margin-bottom: 16px; display: flex; gap: 8px; }' +
-      '.btn { background: #1d3557; color: #fff; border: 0; padding: 8px 14px; border-radius: 5px; cursor: pointer; font-size: 13px; font-weight: 500; }' +
+      '.btn { background: #7d0f14; color: #fff; border: 0; padding: 8px 14px; border-radius: 5px; cursor: pointer; font-size: 13px; font-weight: 500; }' +
       '.btn.ghost { background: #e2e8f0; color: #1e293b; }' +
       '@media print {' +
       '  body { background: #fff; }' +
@@ -651,7 +645,7 @@ function setupReportExports() {
       '<button class="btn ghost" onclick="window.close()">Close</button>' +
       '</div>' +
       '<div class="bar">' +
-      '<div class="brand">Lab of Future CRM</div>' +
+      '<div class="brand">EDSCRIPT CRM</div>' +
       '<div class="meta">Exported: ' +
       escH(dateStr) +
       '</div>' +
@@ -686,7 +680,7 @@ function setupReportExports() {
         .join('') +
       '</tbody></table>' +
       '<div class="foot">' +
-      '<div>Lab of Future CRM • Confidential Report</div>' +
+      '<div>EDSCRIPT CRM • Confidential Report</div>' +
       '<div>Total Rows: ' +
       rows.length +
       '</div>' +
@@ -939,7 +933,7 @@ function setupReportExports() {
       page += layoutPdfSection(sections[i]).pages.length;
       return r;
     });
-    downloadBlob(buildPdfDoc([toc].concat(sections)), 'lof-crm-all-reports-' + fileDate() + '.pdf');
+    downloadBlob(buildPdfDoc([toc].concat(sections)), 'edscript-crm-all-reports-' + fileDate() + '.pdf');
     if (typeof addAudit === 'function')
       addAudit('All reports exported (PDF)', 'all', ctxs.length + ' reports, ' + (page - 1) + ' pages');
     if (typeof toast === 'function')
@@ -1025,10 +1019,10 @@ function setupReportExports() {
       '<?xml version="1.0" encoding="UTF-8"?>\n<?mso-application progid="Excel.Sheet"?>\n' +
       '<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">' +
       '<Styles><Style ss:ID="title"><Font ss:Bold="1" ss:Size="13"/></Style><Style ss:ID="sub"><Font ss:Color="#64748B"/></Style>' +
-      '<Style ss:ID="head"><Font ss:Bold="1" ss:Color="#FFFFFF"/><Interior ss:Color="#1D3557" ss:Pattern="Solid"/></Style></Styles>' +
+      '<Style ss:ID="head"><Font ss:Bold="1" ss:Color="#FFFFFF"/><Interior ss:Color="#7D0F14" ss:Pattern="Solid"/></Style></Styles>' +
       sheet(
         'Contents',
-        'Lab of Future CRM – all reports',
+        'EDSCRIPT CRM – all reports',
         'Generated ' + (ctxs[0].date || '') + '  |  ' + (ctxs[0].filters || ''),
         ['#', 'Report', 'Rows', 'Sheet'],
         ctxs.map(function (c, i) {
@@ -1043,7 +1037,7 @@ function setupReportExports() {
       '</Workbook>';
     downloadBlob(
       new Blob([xml], { type: 'application/vnd.ms-excel;charset=utf-8' }),
-      'lof-crm-all-reports-' + fileDate() + '.xls',
+      'edscript-crm-all-reports-' + fileDate() + '.xls',
     );
     if (typeof addAudit === 'function') addAudit('All reports exported (Excel)', 'all', ctxs.length + ' reports');
     if (typeof toast === 'function') toast('All ' + ctxs.length + ' reports downloaded as one Excel workbook', 'ok');
@@ -1072,11 +1066,11 @@ function setupReportExports() {
       (forWord && ctx.cols.length > 6
         ? '@page { size: 841.9pt 595.3pt; mso-page-orientation: landscape; margin: 36pt; } '
         : '@page { margin: 36pt; } ') +
-      'body{font-family:Arial,Helvetica,sans-serif;color:#1e293b;font-size:11pt;margin:24px} .brand{color:#1d3557;font-weight:bold;font-size:15pt}' +
+      'body{font-family:Arial,Helvetica,sans-serif;color:#1e293b;font-size:11pt;margin:24px} .brand{color:#7d0f14;font-weight:bold;font-size:15pt}' +
       ' .meta{color:#64748b;font-size:9pt;margin:4px 0 14px} h1{font-size:14pt;margin:14px 0 4px}' +
-      ' table{border-collapse:collapse;width:100%;font-size:9pt} th{background:#1d3557;color:#fff;text-align:left;padding:5px 7px;border:1px solid #1d3557}' +
+      ' table{border-collapse:collapse;width:100%;font-size:9pt} th{background:#7d0f14;color:#fff;text-align:left;padding:5px 7px;border:1px solid #7d0f14}' +
       ' td{padding:4px 7px;border:1px solid #e2e8f0} tr:nth-child(even) td{background:#f8fafc} .foot{color:#94a3b8;font-size:8pt;margin-top:14px}</style></head><body>' +
-      '<div class="brand">Lab of Future CRM</div><h1>' +
+      '<div class="brand">EDSCRIPT CRM</div><h1>' +
       h(ctx.name) +
       '</h1>' +
       '<div class="meta">Generated ' +
@@ -1106,7 +1100,7 @@ function setupReportExports() {
             })
             .join('')
         : '<tr><td colspan="' + Math.max(1, ctx.cols.length) + '">No records for the selected filters.</td></tr>') +
-      '</tbody></table><div class="foot">Lab of Future CRM &middot; Confidential &middot; ' +
+      '</tbody></table><div class="foot">EDSCRIPT CRM &middot; Confidential &middot; ' +
       ctx.rows.length +
       ' rows</div></body></html>'
     );
@@ -1255,7 +1249,7 @@ function setupReportExports() {
       '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:16px 0">' +
       '<div class="card" style="padding:14px;border:1px solid var(--line);border-radius:8px;cursor:pointer" data-act="doRepPdf">' +
       '<div style="display:flex;align-items:center;gap:10px;margin-bottom:6px"><span style="font-size:22px">📄</span><b>PDF Document (.pdf)</b></div>' +
-      '<p class="muted xs" style="margin:0 0 10px">Formatted official document with Lab of Future branding, tables, auto-pagination.</p>' +
+      '<p class="muted xs" style="margin:0 0 10px">Formatted official document with EDSCRIPT branding, tables, auto-pagination.</p>' +
       '<button class="btn sm primary" type="button" data-act="doRepPdf">' +
       ic('download') +
       ' Download PDF</button>' +
@@ -1555,7 +1549,8 @@ function setupBranchAccessControl() {
       }
       var html = _origDashboard.apply(this, arguments);
       if (!isBranchPrivileged()) {
-        if (branchLocked()) html = html.replace(/<select name="branch" data-change="dash"[\s\S]*?<\/select>/, branchLockedBadge());
+        if (branchLocked())
+          html = html.replace(/<select name="branch" data-change="dash"[\s\S]*?<\/select>/, branchLockedBadge());
         html = html.replace(
           /all permitted branches/,
           typeof esc === 'function' ? esc(userAssignedBranchNames()) : userAssignedBranchNames(),

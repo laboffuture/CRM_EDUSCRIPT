@@ -135,7 +135,7 @@ export async function easebuzzCreate(p: PayCtx, input: LinkInput): Promise<LinkR
     // label and the unique payment reference.
     txnid: input.linkId,
     amount: input.amount.toFixed(2),
-    productinfo: 'LOF course fees ' + input.linkId.replace(/[^a-zA-Z0-9]/g, ''),
+    productinfo: 'EDSCRIPT course fees ' + input.linkId.replace(/[^a-zA-Z0-9]/g, ''),
     firstname,
     email,
     phone,

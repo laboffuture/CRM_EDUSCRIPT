@@ -110,7 +110,7 @@ export async function build({ demo = true, quiet = false } = {}) {
     const appDemo = concat([...appPrelude, ...m.app.map((f) => ({ name: 'src/' + f, code: f === 'config.js' ? 'window.LOF_API = null;' : src('src/' + f) }))]);
     const js = (await minify(appDemo, 'demo.js')).code.replace(/\n?\/\/# sourceMappingURL=.*\s*$/, '');
     const css = (await minify(cssSrc, 'demo.css')).code.replace(/\n?\/\*# sourceMappingURL=.*\*\/\s*$/, '');
-    const page = shell.replace('<title>Lab of Future CRM</title>', '<title>LOF CRM Demo</title>')
+    const page = shell.replace('<title>EDSCRIPT CRM</title>', '<title>EDSCRIPT CRM Demo</title>')
       // replacement functions, so "$" sequences in the code are not read as replace() patterns
       .replace('<!-- build:css -->', () => `<style>${css}</style>`)
       .replace('<!-- build:js -->', () => `<script>${js.replace(/<\/script/gi, '<\\/script')}</script>`);

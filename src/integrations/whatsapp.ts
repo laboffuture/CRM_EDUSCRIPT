@@ -49,7 +49,7 @@ export function sendText(w: WaCtx, to: string, body: string, ref?: string) {
 
 export async function phoneNumberInfo(w: WaCtx) {
   if (w.mode === 'mock') {
-    const res = { display_phone_number: '+971 4 000 0000 (mock)', verified_name: 'Lab of Future', quality_rating: 'GREEN' };
+    const res = { display_phone_number: '+971 4 000 0000 (mock)', verified_name: 'EDSCRIPT', quality_rating: 'GREEN' };
     await logMock(w.env, 'whatsapp', 'phone_number.get', {}, res, undefined, w.isTest);
     return res;
   }

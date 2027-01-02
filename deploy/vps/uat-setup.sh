@@ -61,7 +61,13 @@ EOF
 fi
 
 # Code, dependencies, database migrations, (re)start and health check – the same steps as the live CRM
-bash "$APP_DIR/deploy/vps/remote-deploy.sh" ${REF:+"$REF"}
+# Use the deploy script of the version being installed, not the older one in the checkout, so that its
+# safety steps (database copy) already apply to this update
+git -C "$APP_DIR" fetch --quiet origin uat
+DEPLOY_SCRIPT=$(mktemp)
+trap 'rm -f "$DEPLOY_SCRIPT"' EXIT
+git -C "$APP_DIR" show "${REF:-origin/uat}:deploy/vps/remote-deploy.sh" > "$DEPLOY_SCRIPT"
+bash "$DEPLOY_SCRIPT" ${REF:+"$REF"}
 
 step "UAT: administrator $ADMIN_EMAIL"
 email=$(printf '%s' "$ADMIN_EMAIL" | tr 'A-Z' 'a-z' | sed "s/'/''/g")

@@ -1,54 +1,55 @@
-/* Lab of Future style guide (the Student Learning Hub look) applied to the CRM screens.
-   Loaded after the prototype's own styles; it only re-themes, it does not change layout or behaviour.
-   The sign-in screens (.lb-*) have their own design and are not touched here. */
+/* EDSCRIPT look for the CRM screens: the colours, paper and logo of the sign-in page (styles/login.css).
+   Loaded after the base styles; it only re-themes, it does not change layout or behaviour.
+   Colours come from the performer photo (vermilion, marigold, turquoise, leaf) plus the navy of the earlier design.
+   The photo is never shown wider than 228px here: its original is 456px wide, so it stays sharp on every screen. */
 
 :root {
-  --mark: url(/lof-mark.png);
-  --lof-navy: #1D4087;
-  --lof-navy-700: #163470;
-  --lof-navy-900: #0F2550;
-  --lof-red: #D53A28;
-  --lof-red-700: #A82A1C;
-  --red-text: #C43424;
-  --line-strong: #CFD7E4;
-  --text-2: #34405A;
-  --topbar: rgba(255, 255, 255, .92);
+  --lof-navy: #8F0D13;
+  --lof-navy-700: #6F0A0F;
+  --lof-navy-900: #210205;
+  --lof-red: #D0101B;
+  --lof-red-700: #A90F14;
+  --red-text: #B80E17;
+  --line-strong: #D5CCC6;
+  --text-2: #4A4143;
+  --topbar: rgba(255, 253, 250, .92);
   --radius: 12px;
 
-  --bg: #F5F7FB;
+  --bg: #F8F6F4;
   --panel: #FFFFFF;
-  --panel2: #F8FAFD;
-  --line: #E3E8F0;
-  --line2: #EDF1F7;
-  --fg: #0F1B33;
-  --muted: #66708A;
-  --faint: #A0A8BA;
-  --navy: #0F2550;
-  --accent: #1D4087;
-  --accent-h: #163470;
-  --accent-soft: #EDF2FA;
-  --side: #FFFFFF;
-  --side-fg: #34405A;
-  --side-act: #EDF2FA;
-  --side-line: #E3E8F0;
-  --ok: #1E8E5A;
+  --panel2: #FAF8F6;
+  --line: #E8E2DD;
+  --line2: #F1ECE8;
+  --fg: #1A1112;
+  --muted: #6B6264;
+  --faint: #7C7072;
+  --navy: #1B1F3B;
+  --accent: #A50F17;
+  --accent-h: #7D0F14;
+  --accent-soft: #FAEBE4;
+  --side: #210205;
+  --side-fg: #EAD9D5;
+  --side-act: #4A090E;
+  --side-line: #3B0A0F;
+  --ok: #18774A;
   --ok-bg: #E4F4EC;
-  --warn: #B7791F;
+  --warn: #8F5A0C;
   --warn-bg: #FBF1DF;
-  --crit: #D53A28;
-  --crit-bg: rgba(213, 58, 40, .08);
-  --info: #1D4087;
-  --info-bg: #EDF2FA;
-  --neu: #66708A;
-  --neu-bg: #EEF1F6;
-  --shadow: 0 1px 2px rgba(15, 37, 80, .06);
-  --shadowM: 0 10px 30px rgba(15, 37, 80, .12);
-  --c1: #1D4087;
-  --c2: #D53A28;
-  --c3: #7BA2EA;
-  --c4: #1E8E5A;
-  --c5: #B7791F;
-  --c6: #6E3A62;
+  --crit: #D0101B;
+  --crit-bg: rgba(208, 16, 27, .08);
+  --info: #0B6B78;
+  --info-bg: #DFF3F5;
+  --neu: #6B6264;
+  --neu-bg: #F3ECE6;
+  --shadow: 0 1px 2px rgba(27, 20, 40, .05), 0 6px 18px -8px rgba(27, 20, 40, .12);
+  --shadowM: 0 2px 6px rgba(27, 20, 40, .08), 0 24px 60px -12px rgba(27, 20, 40, .28);
+  --c1: #D3261F;
+  --c2: #0E93A3;
+  --c3: #7B4FB0;
+  --c4: #3F8F3A;
+  --c5: #C07A00;
+  --c6: #2F55A6;
+  --gold: #D9A441;
   --f-body: Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
   color-scheme: light
 }
@@ -56,77 +57,68 @@
 /* dark theme: the Hub's dark tokens (same rule twice, like the prototype: OS dark unless "light" is chosen, or "dark" chosen) */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --red-text: #EE4B39; --line-strong: #2F3E62; --text-2: #B6C1D8; --topbar: rgba(17, 26, 45, .88);
-    --bg: #0A1120; --panel: #111A2D; --panel2: #16213A; --line: #22304E; --line2: #1B2742;
-    --fg: #E4EAF6; --muted: #8592AD; --faint: #5D6A86; --navy: #F3F6FC; --accent: #8EB1F2; --accent-h: #A9C4F5;
-    --accent-soft: rgba(96, 140, 224, .14); --side: #111A2D; --side-fg: #B6C1D8; --side-act: rgba(96, 140, 224, .14); --side-line: #22304E;
+    --red-text: #FF7A74; --line-strong: #4A3B57; --text-2: #D2C8D8; --topbar: rgba(22, 16, 29, .88);
+    --bg: #0F0B14; --panel: #191320; --panel2: #221A2B; --line: #352A40; --line2: #281F32;
+    --fg: #F6E9E4; --muted: #A99DB3; --faint: #9488A0; --navy: #FFF6F1; --accent: #FF9A94; --accent-h: #FFB5B0;
+    --accent-soft: rgba(239, 58, 54, .14); --side: #1B0406; --side-fg: #EAD9D5; --side-act: #4A090E; --side-line: #3B0A0F;
     --ok: #43C089; --ok-bg: rgba(67, 192, 137, .14); --warn: #D9A54A; --warn-bg: rgba(217, 165, 74, .14);
-    --crit: #EE4B39; --crit-bg: rgba(213, 58, 40, .15); --info: #8EB1F2; --info-bg: rgba(96, 140, 224, .14);
-    --neu: #8592AD; --neu-bg: #1B2742; --shadow: 0 1px 2px rgba(0, 0, 0, .35); --shadowM: 0 14px 36px rgba(0, 0, 0, .45);
-    --c1: #4A7BD6; --c2: #EE4B39; --c3: #7BA2EA; --c4: #43C089; --c5: #D9A54A; --c6: #B4709B;
+    --crit: #FF5F59; --crit-bg: rgba(239, 58, 54, .16); --info: #6AD3DD; --info-bg: rgba(37, 183, 196, .14);
+    --neu: #A99DB3; --neu-bg: #2C2237; --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 8px 22px -10px rgba(0, 0, 0, .6); --shadowM: 0 14px 36px rgba(0, 0, 0, .45);
+    --c1: #E5484A; --c2: #1FA3B2; --c3: #9A6BD0; --c4: #4FA04A; --c5: #C98500; --c6: #5B84DC; --gold: #D9A441;
     color-scheme: dark
   }
 }
 :root[data-theme="dark"] {
-  --red-text: #EE4B39; --line-strong: #2F3E62; --text-2: #B6C1D8; --topbar: rgba(17, 26, 45, .88);
-  --bg: #0A1120; --panel: #111A2D; --panel2: #16213A; --line: #22304E; --line2: #1B2742;
-  --fg: #E4EAF6; --muted: #8592AD; --faint: #5D6A86; --navy: #F3F6FC; --accent: #8EB1F2; --accent-h: #A9C4F5;
-  --accent-soft: rgba(96, 140, 224, .14); --side: #111A2D; --side-fg: #B6C1D8; --side-act: rgba(96, 140, 224, .14); --side-line: #22304E;
+  --red-text: #FF7A74; --line-strong: #4A3B57; --text-2: #D2C8D8; --topbar: rgba(22, 16, 29, .88);
+  --bg: #0F0B14; --panel: #191320; --panel2: #221A2B; --line: #352A40; --line2: #281F32;
+  --fg: #F6E9E4; --muted: #A99DB3; --faint: #9488A0; --navy: #FFF6F1; --accent: #FF9A94; --accent-h: #FFB5B0;
+  --accent-soft: rgba(239, 58, 54, .14); --side: #1B0406; --side-fg: #EAD9D5; --side-act: #4A090E; --side-line: #3B0A0F;
   --ok: #43C089; --ok-bg: rgba(67, 192, 137, .14); --warn: #D9A54A; --warn-bg: rgba(217, 165, 74, .14);
-  --crit: #EE4B39; --crit-bg: rgba(213, 58, 40, .15); --info: #8EB1F2; --info-bg: rgba(96, 140, 224, .14);
-  --neu: #8592AD; --neu-bg: #1B2742; --shadow: 0 1px 2px rgba(0, 0, 0, .35); --shadowM: 0 14px 36px rgba(0, 0, 0, .45);
-  --c1: #4A7BD6; --c2: #EE4B39; --c3: #7BA2EA; --c4: #43C089; --c5: #D9A54A; --c6: #B4709B;
+  --crit: #FF5F59; --crit-bg: rgba(239, 58, 54, .16); --info: #6AD3DD; --info-bg: rgba(37, 183, 196, .14);
+  --neu: #A99DB3; --neu-bg: #2C2237; --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 8px 22px -10px rgba(0, 0, 0, .6); --shadowM: 0 14px 36px rgba(0, 0, 0, .45);
+  --c1: #E5484A; --c2: #1FA3B2; --c3: #9A6BD0; --c4: #4FA04A; --c5: #C98500; --c6: #5B84DC; --gold: #D9A441;
   color-scheme: dark
 }
 
 body { font-family: var(--f-body); font-size: 14px; line-height: 1.5; -webkit-font-smoothing: antialiased }
 
-/* page ground: soft navy glow top right, red glow bottom left */
+/* page ground: turquoise, marigold and red glows, as the earlier design did with navy and red */
 .shell { background:
-  radial-gradient(900px 520px at 100% -5%, rgba(29, 64, 135, .07), transparent 62%),
-  radial-gradient(820px 480px at -5% 105%, rgba(213, 58, 40, .07), transparent 60%),
+  radial-gradient(900px 520px at 100% -5%, rgba(14, 147, 163, .12), transparent 62%),
+  radial-gradient(820px 520px at 18% 108%, rgba(217, 164, 65, .16), transparent 60%),
+  radial-gradient(700px 460px at 70% 110%, rgba(211, 38, 31, .07), transparent 62%),
   var(--bg) }
-:root[data-theme="dark"] .shell { background:
-  radial-gradient(900px 520px at 100% -5%, rgba(46, 96, 190, .18), transparent 62%),
-  radial-gradient(820px 480px at -5% 105%, rgba(213, 58, 40, .14), transparent 60%),
-  var(--bg) }
+:root[data-theme="dark"] .shell { background: radial-gradient(900px 520px at 100% -5%, rgba(31, 163, 178, .14), transparent 62%), radial-gradient(820px 480px at 18% 108%, rgba(211, 38, 31, .16), transparent 60%), var(--bg) }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .shell { background: radial-gradient(900px 520px at 100% -5%, rgba(31, 163, 178, .14), transparent 62%), radial-gradient(820px 480px at 18% 108%, rgba(211, 38, 31, .16), transparent 60%), var(--bg) } }
 
-/* ---------- Sidebar: light, logo on top, red bar + red-to-blue wash on the active item ---------- */
-.shell .side { background: var(--side); border-right: 1px solid var(--side-line); color: var(--side-fg) }
+/* ---------- Sidebar: maroon, logo on top, red active item ---------- */
+.shell .side { background: radial-gradient(420px 300px at 0 0, #6A0D14, transparent 70%), linear-gradient(180deg, #3A060B, #1C0308 62%, #12020A); border-right: 1px solid var(--side-line); color: var(--side-fg) }
 .shell .brand { height: auto; min-height: 64px; padding: 12px 16px; border-bottom: 1px solid var(--side-line) }
-.shell .brand-logo { display: block; width: 100%; max-width: 190px; height: auto }
-.shell .brand-mark { display: none; width: 34px; height: 36px; background: var(--lof-navy); -webkit-mask: var(--mark) center / contain no-repeat; mask: var(--mark) center / contain no-repeat }
-/* Logo follows the theme: colour logo on light, white logo on dark; the head mark when the sidebar is collapsed */
-.shell .brand-dark, .shell .brand-mark-img { display: none }
-.shell .brand-mark-img { width: 36px; height: auto }
-:root[data-theme="dark"] .shell .brand-light { display: none }
-:root[data-theme="dark"] .shell .brand-dark { display: block }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .shell .brand-light { display: none } :root:not([data-theme="light"]) .shell .brand-dark { display: block } }
+.shell .brand-logo { display: block; width: 100%; max-width: 156px; height: auto }
+/* White logo on the maroon sidebar in both themes; the ED mark when the sidebar is collapsed */
+.shell .brand-mark-img { display: none; width: 38px; height: auto; border-radius: 9px }
 .shell.collapsed .brand { justify-content: center; padding: 12px 8px }
-.shell.collapsed .brand-logo, :root[data-theme="dark"] .shell.collapsed .brand-dark { display: none }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .shell.collapsed .brand-dark { display: none } }
+.shell.collapsed .brand-logo { display: none }
 .shell.collapsed .brand-mark-img { display: block }
 /* phones: the sidebar is a drawer, so it always shows the full logo */
-@media (max-width:900px) { .shell.collapsed .brand-light { display: block } .shell.collapsed .brand-mark-img { display: none } :root[data-theme="dark"] .shell.collapsed .brand-light { display: none } :root[data-theme="dark"] .shell.collapsed .brand-dark { display: block } }
-@media (max-width:900px) and (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .shell.collapsed .brand-dark { display: block } }
+@media (max-width:900px) { .shell.collapsed .brand-logo { display: block } .shell.collapsed .brand-mark-img { display: none } }
 
 .shell .nav { padding: 10px 12px 16px }
-.shell .nav h6 { color: var(--muted); font-size: 10.5px; letter-spacing: .12em; font-weight: 700; margin: 16px 10px 6px }
+.shell .nav h6 { color: #B08F8C; font-size: 10.5px; letter-spacing: .12em; font-weight: 700; margin: 16px 10px 6px }
 .shell .nav a.it { position: relative; color: var(--side-fg); font-weight: 500; border-radius: 8px; padding: 9px 12px; transition: background .2s, color .3s }
-.shell .nav a.it .ico { color: var(--muted); width: 18px; height: 18px; transition: color .3s }
-.shell .nav a.it:hover { background: var(--panel2); color: var(--fg) }
-.shell .nav a.it.on { background: linear-gradient(90deg, rgba(213, 58, 40, .12), rgba(29, 64, 135, .07) 55%, transparent); color: var(--navy); font-weight: 600; box-shadow: none }
-.shell .nav a.it.on .ico { color: var(--lof-red) }
+.shell .nav a.it .ico { color: #C9A9A5; width: 18px; height: 18px; transition: color .3s }
+.shell .nav a.it:hover { background: var(--side-line); color: #FFFFFF }
+.shell .nav a.it.on { background: linear-gradient(90deg, #B81A1B, #7D0F14); color: #FFFFFF; font-weight: 600; box-shadow: none }
+.shell .nav a.it.on .ico { color: #FFFFFF }
 .shell .nav a.it.on::before { content: ""; position: absolute; left: -12px; top: 8px; bottom: 8px; width: 3px; border-radius: 0 3px 3px 0; background: var(--lof-red) }
-:root[data-theme="dark"] .shell .nav a.it.on { background: linear-gradient(90deg, rgba(213, 58, 40, .22), rgba(58, 102, 196, .14) 55%, transparent) }
-.shell .nav a.it .cnt { background: var(--accent-soft); color: var(--accent); font-weight: 700 }
-.shell .nav a.it .cnt.crit { background: linear-gradient(180deg, #D53A28, #A82A1C); color: #FFFFFF }
+.shell .nav a.it .cnt { background: rgba(255, 255, 255, .16); color: #FFFFFF; font-weight: 700 }
+.shell .nav a.it .cnt.crit { background: #FFFFFF; color: #A90F14 }
 .shell.collapsed .nav a.it.on::before { left: -8px }
 
-/* ---------- Top bar: frosted, with a hairline that runs red into blue ---------- */
+/* ---------- Top bar: frosted, with a hairline that runs red into turquoise ---------- */
 .shell .top { position: relative; height: 64px; background: var(--topbar); border-bottom: 1px solid transparent; backdrop-filter: blur(12px); padding: 0 20px; z-index: 6 }
 .shell .top::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 1px; pointer-events: none; opacity: .85;
-  background: linear-gradient(90deg, #D53A28, #D53A28 12%, #1D4087 40%, transparent 85%) }
+  background: linear-gradient(90deg, #D3261F, #D9A441 28%, #0E93A3 58%, #2F55A6 80%, transparent) }
 .shell .top .search input { height: 38px; border: 1px solid var(--line); border-radius: 9px; background: var(--panel); padding-left: 34px }
 .shell .top .search .ico { top: 11px }
 .shell .iconbtn { width: 38px; height: 38px; border: 1px solid var(--line); border-radius: 9px; background: var(--panel); color: var(--text-2) }
@@ -158,11 +150,11 @@ body { font-family: var(--f-body); font-size: 14px; line-height: 1.5; -webkit-fo
 .shell .sec, .modal .sec { color: var(--red-text); font-size: 11px; letter-spacing: .12em; font-weight: 700 }
 .shell .sec::before, .modal .sec::before { content: ""; display: inline-block; width: 14px; height: 2px; border-radius: 2px; background: currentColor; vertical-align: middle; margin: -2px 8px 0 0 }
 
-/* ---------- Cards: rounded, faint shadow, red-to-blue hairline on top ---------- */
+/* ---------- Cards: rounded, faint shadow, red-to-turquoise hairline on top ---------- */
 .shell .grid { gap: 16px }
 .shell .card, .modal .card { position: relative; border-radius: var(--radius); border: 1px solid var(--line); box-shadow: var(--shadow) }
 .shell .card::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 2px; border-radius: var(--radius) var(--radius) 0 0; pointer-events: none;
-  background: linear-gradient(90deg, #D53A28, #1D4087 30%, transparent 75%) }
+  background: linear-gradient(90deg, #D3261F, #D9A441 22%, #0E93A3 46%, transparent 78%) }
 .shell .card>.hd { padding: 14px 18px; border-bottom: 1px solid var(--line) }
 .shell .card>.hd h3 { font-size: 14.5px; font-weight: 700; color: var(--navy) }
 .shell .card>.bd { padding: 16px 18px }
@@ -172,22 +164,21 @@ body { font-family: var(--f-body); font-size: 14px; line-height: 1.5; -webkit-fo
 .shell .kpis { gap: 14px; margin-bottom: 16px }
 .shell .kpi { position: relative; overflow: hidden; border-radius: var(--radius); padding: 14px 16px; border: 1px solid var(--line); box-shadow: var(--shadow);
   transition: transform .2s cubic-bezier(.2, .7, .2, 1), box-shadow .2s, border-color .2s }
-.shell .kpi::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: linear-gradient(90deg, #D53A28, #1D4087 55%) }
-.shell .kpi:nth-child(2)::before { background: #D53A28 }
-.shell .kpi:hover { transform: translateY(-2px); box-shadow: 0 8px 22px rgba(15, 37, 80, .10); border-color: var(--line) }
+.shell .kpi::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: var(--tone, var(--c1)) }
+.shell .kpi:hover { transform: translateY(-2px); box-shadow: 0 8px 22px rgba(60, 20, 15, .10); border-color: var(--line) }
 .shell .kpi .l { color: var(--muted); font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase }
 .shell .kpi .v { font-size: 26px; font-weight: 750; letter-spacing: -.02em; color: var(--navy); margin: 6px 0 2px }
 .shell .kpi .s { font-size: 12px; color: var(--muted) }
 .shell .kpi.warn .v { color: var(--warn) }
 .shell .kpi.crit .v { color: var(--crit) }
 
-/* ---------- Buttons: red primary, navy-to-red hover on secondary ---------- */
+/* ---------- Buttons: red primary, red hover on secondary ---------- */
 .btn { border: 1px solid var(--line-strong); border-radius: 8px; font-weight: 600; font-size: 12.5px; padding: 8px 14px; background: var(--panel); color: var(--fg);
   transition: background .15s, border-color .15s, color .15s, transform .15s, box-shadow .15s }
 .btn:hover { background: var(--panel); border-color: var(--lof-red); color: var(--red-text) }
 .btn:active { transform: scale(.97) }
-.btn.primary, :root[data-theme="dark"] .btn.primary { background: linear-gradient(180deg, #D53A28, #A82A1C); border-color: #A82A1C; color: #FFFFFF }
-.btn.primary:hover { background: linear-gradient(180deg, #DC4532, #962416); border-color: #962416; color: #FFFFFF; box-shadow: 0 4px 12px rgba(15, 37, 80, .18) }
+.btn.primary, :root[data-theme="dark"] .btn.primary { background: radial-gradient(60% 90% at 50% 100%, #EF3A36, transparent), linear-gradient(90deg, #B81A1B, #D3201F 45%, #A90F14); border-color: #A90F14; color: #FFFFFF }
+.btn.primary:hover { filter: brightness(1.07); border-color: #A90F14; color: #FFFFFF; box-shadow: 0 4px 12px rgba(60, 20, 15, .18) }
 .btn.danger { color: var(--crit) }
 .btn.danger:hover { background: var(--crit-bg); border-color: var(--crit) }
 .btn.sm { padding: 6px 11px; font-size: 12px }
@@ -260,7 +251,7 @@ body { font-family: var(--f-body); font-size: 14px; line-height: 1.5; -webkit-fo
 .shell .tl .ev.conv:before { background: var(--lof-red) }
 
 /* ---------- Charts and progress ---------- */
-.shell .bar .tr i { background: linear-gradient(90deg, #1D4087, #2F55A6 55%, #D53A28) }
+.shell .bar .tr i { background: var(--c6) }
 
 /* ---------- Calendar ---------- */
 .shell .cal .d { border-radius: 9px }
@@ -270,7 +261,7 @@ body { font-family: var(--f-body); font-size: 14px; line-height: 1.5; -webkit-fo
 .shell .banner { border-radius: 8px; padding: 9px 14px }
 
 /* ---------- Modals and toasts ---------- */
-.ov { background: rgba(15, 27, 51, .5) }
+.ov { background: rgba(33, 2, 5, .5) }
 :root[data-theme="dark"] .ov { background: rgba(0, 0, 0, .6) }
 .modal { border-radius: 14px; border: 1px solid var(--line); border-top: 4px solid var(--lof-red); box-shadow: var(--shadowM) }
 .modal .mh { padding: 16px 22px; border-bottom: 1px solid var(--line) }
@@ -278,32 +269,31 @@ body { font-family: var(--f-body); font-size: 14px; line-height: 1.5; -webkit-fo
 .modal .mb { padding: 18px 22px }
 .modal .mf { padding: 14px 22px; border-top: 1px solid var(--line) }
 .toast, :root[data-theme="dark"] .toast { background: var(--lof-navy-900); color: #FFFFFF; border-radius: 9px; border-left: 4px solid var(--lof-red) }
-:root[data-theme="dark"] .toast { background: #1A2744 }
+:root[data-theme="dark"] .toast { background: #3B1215 }
 .toast.ok { border-left-color: #1E8E5A }
 .toast.warn { border-left-color: #B7791F }
 
-/* ---------- Watermark: the logo mark, barely there ---------- */
 .shell .main { position: relative }
-.shell .main::after { content: ""; position: absolute; right: 40px; bottom: 32px; width: 380px; height: 406px; pointer-events: none; z-index: 0;
-  background: var(--lof-navy); opacity: .03; -webkit-mask: var(--mark) center / contain no-repeat; mask: var(--mark) center / contain no-repeat }
-:root[data-theme="dark"] .shell .main::after { background: #8EB1F2; opacity: .04 }
+/* the sign-in page's mandala, drawn as lines so it is sharp at every size (the earlier design had its logo mark here) */
+.shell .main::after { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 0; background: url(/edscript-mandala.svg) right -150px bottom -150px / 520px no-repeat; opacity: .26 }
+:root[data-theme="dark"] .shell .main::after { opacity: .13 }
 .shell .content { position: relative; z-index: 1 }
-@media (max-width:900px) { .shell .main::after { width: 160px; height: 172px; right: 16px; bottom: 16px } .shell .content { padding: 16px 14px 40px } .shell .tabs { top: -16px } .shell .top { padding: 0 12px } }
+@media (max-width:900px) { .shell .content { padding: 16px 14px 40px } .shell .tabs { top: -16px } .shell .top { padding: 0 12px } }
 @media (max-width:760px) { .shell .top { gap: 6px; padding: 0 10px } .shell .iconbtn { width: 36px; height: 36px } .shell .avatar { width: 30px; height: 30px }
   .shell .top .btn.sm { padding: 6px 9px } .shell .top .pm .btn.ghost { padding: 3px 2px !important } }
 
 /* ---------- Appreciation card (the Hub's XP award): enrolments and targets reached ---------- */
 .xc-layer { position: fixed; inset: 0; z-index: 300; display: grid; place-items: center; pointer-events: none }
 .xc-layer.on { pointer-events: auto; cursor: pointer }
-.xc-scrim { position: absolute; inset: 0; background: radial-gradient(circle at 50% 50%, rgba(10, 20, 45, .28), rgba(10, 20, 45, .42)); opacity: 0; transition: opacity .3s ease; backdrop-filter: blur(2px) }
+.xc-scrim { position: absolute; inset: 0; background: radial-gradient(circle at 50% 50%, rgba(33, 2, 5, .28), rgba(33, 2, 5, .42)); opacity: 0; transition: opacity .3s ease; backdrop-filter: blur(2px) }
 .xc-layer.on .xc-scrim { opacity: 1 }
 .xc-layer.out .xc-scrim { opacity: 0 }
 .xc-dust { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2 }
 .xc-card { position: relative; z-index: 1; width: 320px; padding: 26px 24px 22px; border-radius: 18px; text-align: center; color: #FFFFFF; overflow: hidden; font-family: Inter, system-ui, sans-serif;
-  background: radial-gradient(260px 160px at 50% 120%, rgba(213, 58, 40, .45), transparent 70%), linear-gradient(160deg, #061229, #0C2150 55%, #1D4087);
-  box-shadow: 0 24px 60px rgba(5, 14, 34, .45), inset 0 0 0 1px rgba(255, 255, 255, .06); opacity: 0; transform: translateY(14px) scale(.92) }
-.xc-layer.big .xc-card { width: 360px; background: radial-gradient(300px 190px at 50% 120%, rgba(213, 58, 40, .6), transparent 70%), linear-gradient(160deg, #061229, #0C2150 50%, #1D4087) }
-.xc-card::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: linear-gradient(90deg, #D53A28, #D53A28 40%, #3A66C4) }
+  background: radial-gradient(260px 160px at 50% 120%, rgba(208, 16, 27, .45), transparent 70%), linear-gradient(160deg, #1A0204, #4A090E 55%, #8F0D13);
+  box-shadow: 0 24px 60px rgba(33, 2, 5, .45), inset 0 0 0 1px rgba(255, 255, 255, .06); opacity: 0; transform: translateY(14px) scale(.92) }
+.xc-layer.big .xc-card { width: 360px; background: radial-gradient(300px 190px at 50% 120%, rgba(208, 16, 27, .6), transparent 70%), linear-gradient(160deg, #1A0204, #4A090E 50%, #8F0D13) }
+.xc-card::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: linear-gradient(90deg, #D0101B, #D0101B 40%, #25B7C4) }
 .xc-layer.on .xc-card { animation: xcIn .55s cubic-bezier(.16, 1, .3, 1) forwards }
 .xc-layer.out .xc-card { animation: xcOut .4s cubic-bezier(.5, 0, .75, 0) forwards }
 @keyframes xcIn { to { opacity: 1; transform: none } }
@@ -315,21 +305,21 @@ body { font-family: var(--f-body); font-size: 14px; line-height: 1.5; -webkit-fo
 .xc-ring svg { width: 100%; height: 100%; transform: rotate(-90deg) }
 .xc-ring circle { fill: none; stroke-width: 6 }
 .xc-ring .t { stroke: rgba(255, 255, 255, .12) }
-.xc-ring .f { stroke: #D53A28; stroke-linecap: round; stroke-dasharray: 263.9; transition: stroke-dashoffset 1.2s cubic-bezier(.16, 1, .3, 1) }
+.xc-ring .f { stroke: #D0101B; stroke-linecap: round; stroke-dasharray: 263.9; transition: stroke-dashoffset 1.2s cubic-bezier(.16, 1, .3, 1) }
 .xc-ring b { position: absolute; inset: 0; display: grid; place-items: center; font-size: 15px; font-weight: 700; letter-spacing: .04em; color: rgba(255, 255, 255, .9) }
-.xc-ring::after { content: ""; position: absolute; inset: -6px; border-radius: 50%; border: 1px solid rgba(213, 58, 40, 0) }
+.xc-ring::after { content: ""; position: absolute; inset: -6px; border-radius: 50%; border: 1px solid rgba(208, 16, 27, 0) }
 .xc-layer.on .xc-ring::after { animation: xcPing 1.2s ease-out .5s }
 .xc-layer.big.on .xc-ring::after { animation: xcPing 1.1s ease-out .5s 3 }
-@keyframes xcPing { 0% { border-color: rgba(213, 58, 40, .7); transform: scale(.9) } 100% { border-color: rgba(213, 58, 40, 0); transform: scale(1.35) } }
+@keyframes xcPing { 0% { border-color: rgba(208, 16, 27, .7); transform: scale(.9) } 100% { border-color: rgba(208, 16, 27, 0); transform: scale(1.35) } }
 .xc-label { font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: rgba(255, 255, 255, .7) }
-.xc-label::before { content: ""; display: inline-block; width: 14px; height: 2px; background: #D53A28; vertical-align: middle; margin: -2px 8px 0 0; border-radius: 2px }
+.xc-label::before { content: ""; display: inline-block; width: 14px; height: 2px; background: #D0101B; vertical-align: middle; margin: -2px 8px 0 0; border-radius: 2px }
 .xc-amount { font-size: 40px; font-weight: 800; letter-spacing: -.02em; line-height: 1.1; margin: 6px 0 2px; font-variant-numeric: tabular-nums }
 .xc-amount small { font-size: 16px; font-weight: 700; color: rgba(255, 255, 255, .7); margin-left: 4px }
 .xc-sub { font-size: 12.5px; color: rgba(255, 255, 255, .72) }
 .xc-fly { position: fixed; z-index: 301; padding: 5px 11px; border-radius: 999px; font-size: 13px; font-weight: 700; color: #FFFFFF; pointer-events: none; font-family: Inter, system-ui, sans-serif;
-  background: linear-gradient(180deg, #D53A28, #A82A1C); box-shadow: 0 6px 16px rgba(213, 58, 40, .35) }
+  background: linear-gradient(180deg, #D0101B, #A90F14); box-shadow: 0 6px 16px rgba(208, 16, 27, .35) }
 .shell .avatar.xc-pulse { animation: xcAvatar .9s ease-out }
-@keyframes xcAvatar { 0% { box-shadow: 0 0 0 2px var(--panel), 0 0 0 3.5px var(--lof-red), 0 0 0 0 rgba(213, 58, 40, .55) } 100% { box-shadow: 0 0 0 2px var(--panel), 0 0 0 3.5px var(--lof-red), 0 0 0 14px rgba(213, 58, 40, 0) } }
+@keyframes xcAvatar { 0% { box-shadow: 0 0 0 2px var(--panel), 0 0 0 3.5px var(--lof-red), 0 0 0 0 rgba(208, 16, 27, .55) } 100% { box-shadow: 0 0 0 2px var(--panel), 0 0 0 3.5px var(--lof-red), 0 0 0 14px rgba(208, 16, 27, 0) } }
 
 /* ---------- Page transitions (as in the Hub): blocks arrive with a slight offset, scale and focus pull ---------- */
 @keyframes lof-arrive {
@@ -345,11 +335,48 @@ body { font-family: var(--f-body); font-size: 14px; line-height: 1.5; -webkit-fo
 .shell .nav.glide a.it.on, :root[data-theme="dark"] .shell .nav.glide a.it.on { background: transparent }
 .shell .nav.glide a.it.on::before { display: none }
 .shell .nav-ind { position: absolute; left: 12px; right: 12px; top: 0; border-radius: 8px; pointer-events: none; z-index: 0;
-  background: linear-gradient(90deg, rgba(213, 58, 40, .12), rgba(29, 64, 135, .07) 55%, transparent);
+  background: linear-gradient(90deg, #B81A1B, #7D0F14);
   transition: transform .5s cubic-bezier(.16, 1, .3, 1), height .3s ease, opacity .2s }
-:root[data-theme="dark"] .shell .nav-ind { background: linear-gradient(90deg, rgba(213, 58, 40, .22), rgba(58, 102, 196, .14) 55%, transparent) }
 .shell .nav-ind::before { content: ""; position: absolute; left: -12px; top: 8px; bottom: 8px; width: 3px; border-radius: 0 3px 3px 0; background: var(--lof-red) }
 .shell.collapsed .nav-ind { left: 8px; right: 8px }
 .shell.collapsed .nav-ind::before { left: -8px }
 
 @media (prefers-reduced-motion: reduce) { .shell .kpi, .btn, .shell .nav a.it, .shell .nav-ind { transition: none } .shell .kpi:hover, .btn:active { transform: none } .shell .lof-enter { animation: none } }
+
+/* ---------- Performer photo: an arched window with a gold frame, as on the sign-in page ---------- */
+.arch { position: relative; border-radius: 999px 999px 0 0; padding: 5px 5px 0; background: linear-gradient(160deg, #F3D48A, #B97A1C 45%, #F0CB78 70%, #9A6212) }
+.arch i { display: block; height: 100%; border-radius: inherit; background: #2A0408 url(/edscript-performer.webp) 50% 0 / cover no-repeat; box-shadow: inset 0 0 0 3px #2A0408 }
+/* menu: bottom of every page except the dashboard, which has its own; only when there is room below the links */
+.side-art { position: relative; flex: none; height: 236px; margin-top: auto; overflow: hidden; background: url(/edscript-mandala.svg) 50% 30px / 330px no-repeat; -webkit-mask: linear-gradient(#000 78%, transparent); mask: linear-gradient(#000 78%, transparent) }
+.side-art .arch { width: 184px; height: 226px; margin: 10px auto 0 }
+.shell.collapsed .side-art, .shell:has(.hero) .side-art { display: none }
+@media (max-height: 700px) { .side-art { display: none } }
+
+/* ---------- Dashboard welcome band ---------- */
+.hero { position: relative; display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; min-height: 196px; margin-bottom: 16px; padding: 0 44px 0 30px; border-radius: 18px; overflow: hidden; color: #FFFFFF; isolation: isolate;
+  background: radial-gradient(420px 300px at 88% 110%, rgba(217, 164, 65, .55), transparent 68%), radial-gradient(520px 340px at 52% -30%, rgba(14, 147, 163, .60), transparent 70%), linear-gradient(105deg, #4A070D, #8E1016 42%, #5A0A1C 72%, #241338);
+  box-shadow: 0 18px 40px -18px rgba(74, 7, 13, .65) }
+.hero::before { content: ""; position: absolute; z-index: -1; right: -28px; top: -110px; width: 440px; height: 440px; background: url(/edscript-mandala.svg) center / contain no-repeat; opacity: .5 }
+.hero .ph { flex: 1; display: block; margin: 0; align-self: center; padding: 24px 0 }
+.shell .hero .ph h1 { color: #FFFFFF; font-family: 'Source Serif 4', Georgia, serif; font-size: 34px; font-weight: 600; letter-spacing: -.01em; line-height: 1.15 }
+.shell .hero .ph p { color: rgba(255, 255, 255, .86); font-size: 14px }
+.hero .ph .row { margin-top: 16px }
+.shell .hero .btn.primary { background: #FFFFFF; border-color: #FFFFFF; color: #8E1016; padding: 10px 18px }
+.shell .hero .btn.primary:hover { background: #FFF3DC; border-color: #FFF3DC }
+.hero .arch { flex: none; width: 206px; height: 184px; margin-top: 14px }
+@media (max-width: 760px) { .hero { padding: 0 14px 0 18px; gap: 10px; min-height: 168px } .shell .hero .ph h1 { font-size: 25px } .hero .arch { width: 124px; height: 138px } .hero .ph { padding: 18px 0 } }
+
+/* ---------- KPI tiles: one colour each, in a fixed order, with an icon ---------- */
+.shell .kpi { background: linear-gradient(165deg, color-mix(in srgb, var(--tone) 9%, var(--panel)), var(--panel) 58%) }
+/* buttons centre their content; start at the top so every number lines up */
+.shell .kpi { display: flex; flex-direction: column; justify-content: flex-start; align-items: stretch }
+.shell .kpi .ki { position: absolute; top: 14px; right: 14px; width: 32px; height: 32px; display: grid; place-items: center; border-radius: 9px; color: #FFFFFF; background: linear-gradient(150deg, color-mix(in srgb, var(--tone) 82%, #FFFFFF), var(--tone)); box-shadow: 0 6px 12px -5px var(--tone) }
+.shell .kpi .ki .ico { width: 17px; height: 17px }
+.shell .kpi .l { min-height: 50px; padding-right: 38px; line-height: 1.45 }
+.shell .kpi:nth-child(8n+1) { --tone: var(--c6) } .shell .kpi:nth-child(8n+2) { --tone: var(--c5) } .shell .kpi:nth-child(8n+3) { --tone: var(--c1) } .shell .kpi:nth-child(8n+4) { --tone: var(--c3) }
+.shell .kpi:nth-child(8n+5) { --tone: var(--c2) } .shell .kpi:nth-child(8n+6) { --tone: var(--c4) } .shell .kpi:nth-child(8n+7) { --tone: var(--c6) } .shell .kpi:nth-child(8n) { --tone: var(--c5) }
+
+/* chart labels */
+.shell .fn .bx { color: #FFFFFF; font-weight: 700; border-radius: 4px 6px 6px 4px; box-shadow: inset 0 0 0 99px rgba(0, 0, 0, .15) }
+:root[data-theme="dark"] .shell .fn .bx { color: #120812; box-shadow: none }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .shell .fn .bx { color: #120812; box-shadow: none } }

@@ -290,13 +290,13 @@ export function testingRoutes(app: FetchApp) {
   t.post('/cleanup', async (c) => {
     const ids = (await c.env.DB.prepare("SELECT id FROM docs WHERE type='lead' AND is_test=1").all<any>()).results?.map((x: any) => x.id) || [];
     const res = await c.env.DB.batch([
-      c.env.DB.prepare('DELETE FROM docs WHERE is_test=1'),
+      c.env.DB.prepare('DELETE FROM docs WHERE is_test=1 RETURNING id'),
       c.env.DB.prepare('DELETE FROM payment_links WHERE is_test=1'),
       c.env.DB.prepare('DELETE FROM integration_logs WHERE is_test=1'),
       c.env.DB.prepare(`DELETE FROM call_events WHERE lead_id IN (${ids.map(() => '?').join(',') || "''"})`).bind(...ids),
     ]);
     await c.get('repo').putSetting('test_flags', {});
-    return c.json({ ok: true, deleted: res[0].meta.changes });
+    return c.json({ ok: true, deleted: res[0].results?.length ?? 0 });
   });
 
   return t;
@@ -381,7 +381,7 @@ async function e2e(env: Env, repo: Repo, user: User, perms: any, o: { branch: st
     const l = await repo.get<any>('lead', leadId);
     const opp = await repo.get<any>('opp', ids.opp);
     const today = nowIso().slice(0, 10);
-    const s = { id: ids.stu, email: `student.${tag}@example.com`, first: 'TEST', last: `Student ${tag}`, dob: '2015-05-05', gender: 'Female', nat: '—', school: '—', grade: '—', curr: '—', address: '—', fam: 'FAM-TEST', branch: o.branch, reg: today, parents: [{ name: l.parent, rel: 'Mother', email: l.email, mobile: l.phone, job: '—' }], moodle: null, interests: [program.name], status: 'Active', uni: '', degree: '', linkedin: '', portfolio: '', photoConsent: 'Not provided', consentDate: '', consentDoc: '', testimonials: [], docs: [], comm: [{ at: nowIso(), ch: 'Email', tpl: 'Enrolment welcome', text: `Welcome to Lab of Future! ${ids.stu}`, status: 'Sent (simulated)' }], test: true };
+    const s = { id: ids.stu, email: `student.${tag}@example.com`, first: 'TEST', last: `Student ${tag}`, dob: '2015-05-05', gender: 'Female', nat: '—', school: '—', grade: '—', curr: '—', address: '—', fam: 'FAM-TEST', branch: o.branch, reg: today, parents: [{ name: l.parent, rel: 'Mother', email: l.email, mobile: l.phone, job: '—' }], moodle: null, interests: [program.name], status: 'Active', uni: '', degree: '', linkedin: '', portfolio: '', photoConsent: 'Not provided', consentDate: '', consentDoc: '', testimonials: [], docs: [], comm: [{ at: nowIso(), ch: 'Email', tpl: 'Enrolment welcome', text: `Welcome to EDSCRIPT! ${ids.stu}`, status: 'Sent (simulated)' }], test: true };
     const e = { id: ids.enr, stu: s.id, prog: o.prog, branch: o.branch, pkg: fee.pkg, date: today, status: 'Active', cur: fee.cur, fee: c.base, reg: c.extra, disc: c.disc, discInfo: null, tax: c.tax, total: c.total, taxPct: fee.tax, paid: 0, payStatus: 'Unpaid', opp: ids.opp, course: program.courses[0], sessions: fee.sessions, credits: program.credits, newStu: true, ms: ids.ms, test: true };
     const m = { id: ids.ms, enr: e.id, stu: s.id, status: 'Pending', mid: null, cid: e.course.moodleId, course: e.course.name, mode: 'new', last: nowIso(), err: '', attempts: 0, hist: [{ at: nowIso(), s: 'Pending', msg: 'Sync queued after enrolment' }], test: true };
     opp.stage = 'Enrolled'; opp.stu = s.id;

@@ -54,7 +54,7 @@ export async function renameBranch(repo: Repo, fromRaw: unknown, toRaw: unknown)
       .prepare(
         `UPDATE docs SET branch=CASE WHEN branch=? THEN ? ELSE branch END,
            data=CASE WHEN json_extract(data,'$.branch')=? THEN json_set(data,'$.branch',?) ELSE data END, ${touch}
-         WHERE type NOT IN ('audit','branch') AND (branch=? OR json_extract(data,'$.branch')=?)`,
+         WHERE type NOT IN ('audit','branch') AND (branch=? OR json_extract(data,'$.branch')=?) RETURNING id`,
       )
       .bind(from, to, from, to, repo.actor, from, from),
     db
@@ -83,5 +83,5 @@ export async function renameBranch(repo: Repo, fromRaw: unknown, toRaw: unknown)
     repo.putSettingStmt('scope', scope),
     repo.putSettingStmt('hist', hist),
   ]);
-  return { from, to, records: res[1].meta.changes ?? 0 };
+  return { from, to, records: res[1].results?.length ?? 0 };
 }

@@ -50,10 +50,10 @@ Object.assign(ACT, {
   },
 });
 const CATCOL = {
-  Hot: 'var(--c6)',
+  Hot: 'var(--c1)',
   Warm: 'var(--c5)',
-  Cold: 'var(--c1)',
-  New: 'var(--c2)',
+  Cold: 'var(--c2)',
+  New: 'var(--c6)',
   'Lost Lead': 'var(--c3)',
   'Not Interested': 'var(--c3)',
   'No Response': 'var(--c4)',

@@ -151,6 +151,25 @@ example with a nightly root cron job:
 
 Copy the backups off the server as well. *Settings → Database → Full backup (JSON)* still works too.
 
+### Restore the copy made before an update
+
+Every update first copies the database to `/var/lib/lof-crm/state/backups/` (newest 10 kept; if the copy fails, nothing is
+updated). **Restoring loses everything entered since that copy.** Use the file and the "previous version" shown in the
+deployment log:
+
+```bash
+sudo -u lofcrm -H bash
+pm2 stop lof-crm
+copy=/var/lib/lof-crm/state/backups/crm-<date>-<id>.sqlite
+db=$(find /var/lib/lof-crm/state/v3/d1 -name '*.sqlite' ! -name 'metadata*')   # must be exactly one file
+mkdir -p ~/before-restore && mv "$db"* ~/before-restore/           # keeps the current database, just in case
+cp "$copy" "$db"
+cd /opt/lof-crm && git reset --hard <previous version> && npm ci && node scripts/patch-frontend.mjs
+pm2 start lof-crm
+```
+
+These copies are on the same disk as the CRM: they protect against a bad update, not against losing the server.
+
 ## 6. Good to know
 
 - `wrangler`'s local runtime is Cloudflare's development server. It works for a single server, but it is not a

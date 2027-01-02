@@ -175,6 +175,8 @@ export async function cron(env: Env, waitUntil: (p: Promise<unknown>) => void) {
     env.DB.prepare('DELETE FROM sessions WHERE expires_at < ? OR revoked_at < ?').bind(d(1), d(30)),
     env.DB.prepare('DELETE FROM rate_limits WHERE window_start < ?').bind(Math.floor(now / 1000) - 86400),
     env.DB.prepare('DELETE FROM call_events WHERE at < ?').bind(d(2)),
+    // the newest entry stays: it is the position screens refresh from
+    env.DB.prepare('DELETE FROM doc_changes WHERE at < ? AND seq < (SELECT MAX(seq) FROM doc_changes)').bind(d(2)),
   ]);
 
   // Configuration → Email Automation (payment reminders, birthdays, welcome, quotations, receipts)

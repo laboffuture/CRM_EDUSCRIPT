@@ -46,7 +46,7 @@ export async function verifyTotp(secretB32: string, code: string, lastStep: numb
 }
 
 export const newTotpSecret = () => base32Encode(crypto.getRandomValues(new Uint8Array(20)));
-export const otpauthUri = (secret: string, account: string, issuer = 'Lab of Future CRM') =>
+export const otpauthUri = (secret: string, account: string, issuer = 'EDSCRIPT CRM') =>
   `otpauth://totp/${encodeURIComponent(issuer)}:${encodeURIComponent(account)}?secret=${secret}&issuer=${encodeURIComponent(issuer)}&algorithm=SHA1&digits=6&period=30`;
 
 // ---------- AES-GCM encryption of MFA secrets at rest ----------

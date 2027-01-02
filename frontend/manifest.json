@@ -5,7 +5,8 @@
     "base.css",
     "layout.css",
     "components.css",
-    "responsive.css"
+    "responsive.css",
+    "login.css"
   ],
   "app": [
     "config.js",
@@ -55,6 +56,7 @@
     "api/sequences.js",
     "api/sync.js",
     "api/load.js",
+    "api/login-page.js",
     "api/sign-in.js",
     "api/live/simulators.js",
     "api/live/telephony.js",

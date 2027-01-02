@@ -72,7 +72,13 @@ EOF
 fi
 
 # Code, dependencies, database migrations, (re)start under pm2 and health check – the same steps as the live CRM
-bash "$APP_DIR/deploy/vps/remote-deploy.sh" ${REF:+"$REF"} --data "$DATA"
+# Use the deploy script of the version being installed, not the older one in the checkout, so that its
+# safety steps (database copy) already apply to this update
+git -C "$APP_DIR" fetch --quiet origin main
+DEPLOY_SCRIPT=$(mktemp)
+trap 'rm -f "$DEPLOY_SCRIPT"' EXIT
+git -C "$APP_DIR" show "${REF:-origin/main}:deploy/vps/remote-deploy.sh" > "$DEPLOY_SCRIPT"
+bash "$DEPLOY_SCRIPT" ${REF:+"$REF"} --data "$DATA"
 
 if [ -n "${ADMIN_EMAIL:-}" ]; then
   step "EdScript CRM: administrator $ADMIN_EMAIL"

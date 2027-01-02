@@ -45,8 +45,8 @@ export async function calendarInsert(g: SimpleCtx, ev: { summary: string; descri
 
 export async function calendarPing(g: SimpleCtx) {
   if (g.mode === 'mock') {
-    await logMock(g.env, 'gcal', 'calendars.get', {}, { summary: 'LOF follow-ups (mock)' }, undefined, g.isTest);
-    return { summary: 'LOF follow-ups (mock)' };
+    await logMock(g.env, 'gcal', 'calendars.get', {}, { summary: 'EDSCRIPT follow-ups (mock)' }, undefined, g.isTest);
+    return { summary: 'EDSCRIPT follow-ups (mock)' };
   }
   const token = await googleToken(g.env);
   const r = await callApi(g.env, { integration: 'gcal', operation: 'calendars.get', url: `https://www.googleapis.com/calendar/v3/calendars/${encodeURIComponent(g.env.GCAL_CALENDAR_ID || '')}`, headers: { authorization: `Bearer ${token}` }, secrets: [token] }, g.isTest);
@@ -62,7 +62,7 @@ export async function sendEmail(e: SimpleCtx, m: { to: string; subject: string; 
   const msg = {
     from: smtp?.from || 'not-configured@localhost', fromName: m.fromName, to: m.to, subject: m.subject.replace(/[\r\n]+/g, ' '), text: m.text,
     replyTo: m.replyTo, bcc: m.bcc, inReplyTo: m.inReplyTo, references: m.references, attachments: m.attachments,
-    html: m.html || `<div style="font-family:Arial,sans-serif;font-size:14px;line-height:1.5;color:#1b2633">${esc(m.text).replace(/\n/g, '<br>')}<p style="color:#5d6a7a;font-size:12px;margin-top:24px">Lab of Future</p></div>`,
+    html: m.html || `<div style="font-family:Arial,sans-serif;font-size:14px;line-height:1.5;color:#1b2633">${esc(m.text).replace(/\n/g, '<br>')}<p style="color:#5d6a7a;font-size:12px;margin-top:24px">EDSCRIPT</p></div>`,
   };
   // the log keeps attachment names and sizes, not their contents
   const files = m.attachments?.length ? m.attachments.map((a) => ({ filename: a.filename, contentType: a.contentType, bytes: a.content.length })) : undefined;

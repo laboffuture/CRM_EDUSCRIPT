@@ -105,8 +105,8 @@ mail.post('/test-send', async (c) => {
   const mode = modeFor(c.env, cfg, 'email');
   try {
     const r = await deliverEmail(c.env, cfg, { mode }, {
-      to, ref: 'TEST-MAIL', subject: 'Lab of Future CRM – test e-mail',
-      text: `This is a test e-mail from the Lab of Future CRM, sent by ${user.name}.\n\nIf you can read this, outgoing e-mail is working.`,
+      to, ref: 'TEST-MAIL', subject: 'EDSCRIPT CRM – test e-mail',
+      text: `This is a test e-mail from the EDSCRIPT CRM, sent by ${user.name}.\n\nIf you can read this, outgoing e-mail is working.`,
     });
     await addAudit(new Repo(c.env.DB, user.name), 'Test e-mail sent', to, `Mode ${mode}`);
     return c.json({ ok: true, mode, id: r.id });

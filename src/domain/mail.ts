@@ -12,7 +12,7 @@ import { parseMail } from '../integrations/mime';
 import { addEv, createLead, notify } from './core';
 import { logInbound } from './workflows';
 
-export const MAIL_OUT_DEFAULTS = { on: true, fromName: 'Lab of Future', replyTo: '', bcc: '', signature: '', dailyLimit: 1800 };
+export const MAIL_OUT_DEFAULTS = { on: true, fromName: 'EDSCRIPT', replyTo: '', bcc: '', signature: '', dailyLimit: 1800 };
 export const MAIL_IN_DEFAULTS = { on: false, mailbox: '', unknown: 'review' as 'review' | 'lead' | 'ignore', branch: '', prog: '', block: [] as string[], notify: true };
 
 const EMAIL_RE = /^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/;

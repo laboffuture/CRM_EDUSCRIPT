@@ -34,7 +34,8 @@ Sessions are stored server-side (only a SHA-256 hash of the token), end after **
 
 | Method | Path | Notes |
 |---|---|---|
-| GET | `/bootstrap` | Branch-scoped state for the screens: `{ me, server, data:{leads, opps, students, enr, pay, …, cfg, perms}, seq }` |
+| GET | `/bootstrap` | Branch-scoped state for the screens: `{ cursor, me, server, data:{leads, opps, students, enr, pay, …, cfg, perms}, seq }` |
+| GET | `/bootstrap?since=<cursor>` | Background refresh: `{ cursor, unchanged:true, seq }`, or `{ cursor, changes:{leads:[…], …}, created:{leads:[ids], …}, checkoutPayments, checkoutLms, seq }` with only the records written since that cursor. Returns the full state (with `data`) instead when settings, staff or branch access changed, a record was deleted, more than 500 records changed, or the cursor is over two days old |
 | PUT | `/sync` | `{ changes:[{ coll, id, op:'upsert' \| 'delete', doc, base? }], settings:[{ key, doc }] }` → `{ ok, docs, notices, settings, jobs }` or 409 `{ error, rejected }`. All-or-nothing, ≤ 500 changes and 2 MB per call, 64 KB per record. `base` = the version the user started from; the server applies only the fields that user changed (field-level merge) and reports `notices` when a colleague changed the same field. New records must use numbers issued by `/seq/*`. History lists (events, assignments, approvals history, messages) are append-only and stamped by the server |
 | POST | `/seq/claim` | `{ name, expect }` → `{ ok, value }` – gapless numbers (lead, opp, enr, pay, student, ap, rf, pd) |
 | POST | `/seq/block` | `{ name, size }` → `{ start, size }` – internal numbers (task, call, cm, notif, audit, ms) |

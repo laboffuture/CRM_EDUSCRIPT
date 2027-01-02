@@ -19,6 +19,24 @@ ACT.kgo = (d) => {
   S.tbl.leads = { page: 1, sort: null, dir: 1 };
   go(d.page, d.preset ? { preset: d.preset } : {});
 };
+const KPI_ICONS = {
+  newToday: 'user',
+  unassigned: 'alert',
+  myOpen: 'list',
+  hotAction: 'alert',
+  slaRisk: 'clock',
+  fuToday: 'cal',
+  fuOverdue: 'clock',
+  oppsProg: 'kanban',
+  admissions: 'cap',
+  revenue: 'wallet',
+  discPending: 'tag',
+  moodleFail: 'refresh',
+  outstanding: 'wallet',
+  myTarget: 'chart',
+  overdueInst: 'wallet',
+  awaiting: 'shield',
+};
 function kpi(label, val, sub, attrs, kind) {
   return `<button class="kpi ${kind || ''}" ${attrs}><div class="l">${esc(label)}</div><div class="v">${val}</div><div class="s">${sub || '&nbsp;'}</div></button>`;
 }
@@ -254,20 +272,22 @@ function pageDashboard() {
     ff.filter((l) => ['Lost', 'Closed'].includes(l.status)).length +
     S.opps.filter((o) => o.stage === 'Lost' && ff.find((l) => l.id === o.lead)).length;
   const fun = funnel([
-    { l: 'New lead', v: ff.length, go: kgo('leads', {}, { preset: 'all' }) },
+    { l: 'New lead', v: ff.length, c: 'var(--c6)', go: kgo('leads', {}, { preset: 'all' }) },
     {
       l: 'Contacted',
       v: ff.filter((l) => reach(l, 1)).length,
+      c: 'var(--c2)',
       go: kgo('leads', { stage: 'Contacted' }, { preset: 'all' }),
     },
     {
       l: 'Qualified',
       v: ff.filter((l) => reach(l, 2)).length,
+      c: 'var(--c5)',
       go: kgo('leads', { stage: 'Qualified' }, { preset: 'all' }),
     },
-    { l: 'Opportunity', v: ff.filter((l) => l.status === 'Converted').length, go: goA('opps') },
+    { l: 'Opportunity', v: ff.filter((l) => l.status === 'Converted').length, c: 'var(--c1)', go: goA('opps') },
     { l: 'Enrolled', v: oppE, c: 'var(--c4)', go: goA('enrollments') },
-    { l: 'Lost / closed', v: lostN, c: 'var(--c6)', go: kgo('leads', { status: 'Closed' }, { preset: 'all' }) },
+    { l: 'Lost / closed', v: lostN, c: 'var(--c3)', go: kgo('leads', { status: 'Closed' }, { preset: 'all' }) },
   ]);
   const temp = donut(
     CATS.map((c) => ({
@@ -344,7 +364,7 @@ function pageDashboard() {
     fs.map((s, i) => ({
       l: s,
       v: fv[i],
-      c: ['var(--c6)', 'var(--c5)', 'var(--c1)', 'var(--c4)'][i],
+      c: ['var(--c1)', 'var(--c5)', 'var(--c2)', 'var(--c4)'][i],
       go: goA('tasks', { tab: ['overdue', 'today', 'upcoming', 'done'][i] }),
     })),
   );
@@ -363,18 +383,20 @@ function pageDashboard() {
     role === 'Counsellor'
       ? card(
           'My workload',
-          `<div class="row" style="justify-content:space-between"><div><div class="muted xs">Weighted workload</div><div style="font-size:22px;font-weight:600;color:var(--navy)">${load(u.id).w} / ${u.max}</div></div><div class="legend" style="flex-direction:column;gap:4px"><span><i style="background:var(--c6)"></i>Hot ${load(u.id).Hot} × ${lw('Hot')}</span><span><i style="background:var(--c5)"></i>Warm ${load(u.id).Warm} × ${lw('Warm')}</span><span><i style="background:var(--c1)"></i>Cold ${load(u.id).Cold} × ${lw('Cold')}</span></div></div><div class="bar" style="grid-template-columns:1fr;margin-top:10px"><div class="tr"><i style="width:${Math.min(100, (load(u.id).w / u.max) * 100)}%"></i></div></div><p class="muted sm" style="margin:8px 0 0">Converted leads are excluded from open-lead workload.</p>`,
+          `<div class="row" style="justify-content:space-between"><div><div class="muted xs">Weighted workload</div><div style="font-size:22px;font-weight:600;color:var(--navy)">${load(u.id).w} / ${u.max}</div></div><div class="legend" style="flex-direction:column;gap:4px"><span><i style="background:var(--c1)"></i>Hot ${load(u.id).Hot} × ${lw('Hot')}</span><span><i style="background:var(--c5)"></i>Warm ${load(u.id).Warm} × ${lw('Warm')}</span><span><i style="background:var(--c2)"></i>Cold ${load(u.id).Cold} × ${lw('Cold')}</span></div></div><div class="bar" style="grid-template-columns:1fr;margin-top:10px"><div class="tr"><i style="width:${Math.min(100, (load(u.id).w / u.max) * 100)}%"></i></div></div><p class="muted sm" style="margin:8px 0 0">Converted leads are excluded from open-lead workload.</p>`,
         )
       : '';
   return (
+    '<section class="hero">' +
     ph(
       'CRM Dashboard',
       `Signed in as <b>${esc(u.name)}</b> · ${esc(role)} · ${myScope().length > 1 ? 'all permitted branches' : esc(branchName(myScope()[0]))}`,
       `<button class="btn primary" data-act="openNewLead">${ic('plus')} New lead</button>`,
     ) +
+    '<div class="arch" aria-hidden="true"><i></i></div></section>' +
     simBanner() +
     filters +
-    `<div class="kpis">${SETS[role].map((k) => K[k]()).join('')}</div><div class="grid g2">${show.fun ? card('Lead funnel', fun) : ''}${show.temp ? card('Lead temperature', temp) : ''}${mine}${show.fu ? card('Follow-up task status', fut) : ''}${show.br ? card('Branch performance – this month', brPerf) : ''}${show.tva ? card('Monthly target vs achievement', tva) : ''}${show.src ? card('Lead source performance', srcP) : ''}${show.conv ? card('Counsellor conversion rate', conv) : ''}</div>`
+    `<div class="kpis">${SETS[role].map((k) => K[k]().replace('<div class="l">', `<span class="ki">${ic(KPI_ICONS[k] || 'chart')}</span><div class="l">`)).join('')}</div><div class="grid g2">${show.fun ? card('Lead funnel', fun) : ''}${show.temp ? card('Lead temperature', temp) : ''}${mine}${show.fu ? card('Follow-up task status', fut) : ''}${show.br ? card('Branch performance – this month', brPerf) : ''}${show.tva ? card('Monthly target vs achievement', tva) : ''}${show.src ? card('Lead source performance', srcP) : ''}${show.conv ? card('Counsellor conversion rate', conv) : ''}</div>`
   );
 }
 PAGES.dashboard = pageDashboard;

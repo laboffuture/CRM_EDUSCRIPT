@@ -265,7 +265,7 @@ export async function runMailAutomations(env: Env, now = Date.now(), opts: { for
     }
   }
   // Receipt confirmation: payments recorded since switched on; the e-mail carries the receipt and the
-  // invoice and receipt PDFs (Lab of Future layout, built when the e-mail is sent)
+  // invoice and receipt PDFs (EDSCRIPT layout, built when the e-mail is sent)
   if (A.receipt.on) {
     for (const p of await repo.many<any>('payment', 'at >= ?', [A.receipt.since])) {
       if (p.test || !p.stu || p.status === 'Cancelled') continue;

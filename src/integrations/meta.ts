@@ -114,7 +114,7 @@ export function mapLead(cfg: any, lead: any, branches: any[], programs: any[], e
 
 export async function me(m: MetaCtx) {
   if (m.mode === 'mock') {
-    const res = { id: 'MOCK_PAGE', name: 'Lab of Future (mock)' };
+    const res = { id: 'MOCK_PAGE', name: 'EDSCRIPT (mock)' };
     await logMock(m.env, 'meta', 'me.get', {}, res, undefined, m.isTest);
     return res;
   }

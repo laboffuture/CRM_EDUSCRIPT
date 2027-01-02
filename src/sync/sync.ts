@@ -270,7 +270,7 @@ export async function applySync(env: Env, repo: Repo, user: User, perms: any, ch
           if (clash) { reject(c, `E-mail ${email} already belongs to another user`); break; }
           if (o && o.id === user.id && (d.role !== o.role || d.access === 'Disabled' || d.status === 'Inactive')) { reject(c, 'You cannot change your own role or disable your own access'); break; }
           if (!o) {
-            const temp = 'Lof-' + crypto.randomUUID().replace(/-/g, '').slice(0, 10) + '9';
+            const temp = 'Eds-' + crypto.randomUUID().replace(/-/g, '').slice(0, 10) + '9';
             staffAuth.push({ id: d.id, email, temp });
             notices.push(`Login created for ${d.name}: ${email} / temporary password ${temp} (must be changed at first sign-in)`);
           } else if (String(o.email).toLowerCase() !== email) staffAuth.push({ id: d.id, email });

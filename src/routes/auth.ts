@@ -27,7 +27,7 @@ export const auth = new Hono<AppEnv>();
 const MAX_FAILS = 5,
   LOCK_MIN = 5;
 const GENERIC = 'Incorrect e-mail or password, or the account is temporarily locked';
-const COMMON = ['password', 'welcome', 'qwerty', 'letmein', 'admin', 'labofuture', 'changeme', '123456', 'iloveyou'];
+const COMMON = ['password', 'welcome', 'qwerty', 'letmein', 'admin', 'labofuture', 'edscript', 'changeme', '123456', 'iloveyou'];
 
 /** ≥ 10 characters, at least 3 of: lower, upper, digit, symbol; not built on the e-mail name or a common word. */
 export function passwordProblem(pw: string, email = ''): string | null {
@@ -186,8 +186,8 @@ auth.post('/forgot-password/request', async (c) => {
         { env: c.env, mode, isTest: false },
         {
           to: email,
-          subject: 'Lab of Future CRM – Password Reset Code',
-          text: `Hello,\n\nA password reset request was received for your Lab of Future CRM account.\n\nYour 6-digit verification code is: ${code}\n\nThis code is valid for 15 minutes. If you did not request this reset, you can safely ignore this email.\n\nLab of Future Security Team`,
+          subject: 'EDSCRIPT CRM – Password Reset Code',
+          text: `Hello,\n\nA password reset request was received for your EDSCRIPT CRM account.\n\nYour 6-digit verification code is: ${code}\n\nThis code is valid for 15 minutes. If you did not request this reset, you can safely ignore this email.\n\nEDSCRIPT CRM`,
           ref: 'pw-reset-' + row.staff_id,
         },
       );
@@ -414,7 +414,7 @@ auth.post('/reset-password', requireAuth, async (c) => {
   if (u.role !== 'System Administrator') throw new HttpError(403, 'Only a System Administrator can reset passwords');
   const { staffId, resetMfa } = await c.req.json<{ staffId: string; resetMfa?: boolean }>();
   if (staffId === u.id) throw new HttpError(400, 'Use Change password for your own account');
-  const temp = 'Lof-' + crypto.randomUUID().replace(/-/g, '').slice(0, 10) + '7';
+  const temp = 'Eds-' + crypto.randomUUID().replace(/-/g, '').slice(0, 10) + '7';
   const r = await c.env.DB.prepare(
     `UPDATE staff_auth SET password_hash=?, must_change=1, failed_count=0, locked_until=NULL${resetMfa ? ', mfa_enabled=0, mfa_secret=NULL' : ''} WHERE staff_id=?`,
   )
